@@ -31,6 +31,10 @@
       font-feature-settings: "calt" 0, "liga" 0;
     }
 
+    .calt-only {
+      font-feature-settings: "liga" 0, "calt" 1;
+    }
+
     .narrow {
       font-variation-settings: "wdth" 50, "wght" 400;
     }
@@ -66,6 +70,7 @@
 
   <div id="pie-25" class="sample">{p:25}</div>
   <div id="pie-75" class="sample">{p:75}</div>
+  <div id="pie-calt-only" class="sample calt-only">{p:75}</div>
 
   <script>
     document.fonts.ready.then(() => {

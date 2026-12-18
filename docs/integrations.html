@@ -75,7 +75,7 @@
 
   <h3>4. Use chart syntax</h3>
   <pre><code>&lt;p&gt;
-  Sales &lt;span class="chart"&gt;{l:20,45,60,55,80,95}&lt;/span&gt; are up this quarter.
+  Sales &lt;span class="chart" role="img" aria-label="Sparkline, 6 points, values from left to right: 20, 45, 60, 55, 80, 95"&gt;{l:20,45,60,55,80,95}&lt;/span&gt; are up this quarter.
 &lt;/p&gt;</code></pre>
 
   </section>
@@ -249,6 +249,35 @@ module.exports = function(eleventyConfig) {
 
   </section>
 
+  <section id="accessibility">
+  <h2>Accessibility</h2>
+
+  <p>Because Datatype renders charts using OpenType ligatures over raw text like <code>{b:30,70,50,90}</code>, screen readers such as VoiceOver or NVDA will read the raw syntax aloud unless you provide an accessible text alternative.</p>
+
+  <h3>Recommended HTML pattern</h3>
+  <p>Add <code>role="img"</code> and a descriptive <code>aria-label</code> to each chart element:</p>
+  <pre><code>&lt;span class="chart" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 50, 90"&gt;{b:30,70,50,90}&lt;/span&gt;
+&lt;span class="chart" role="img" aria-label="Sparkline, 5 points, values from left to right: 10, 50, 30, 80, 20"&gt;{l:10,50,30,80,20}&lt;/span&gt;
+&lt;span class="chart" role="img" aria-label="Pie chart, value is 65%"&gt;{p:65}&lt;/span&gt;</code></pre>
+
+  <h3>Optional label helper (<code>datatype-a11y.js</code>)</h3>
+  <p>If you render charts dynamically or want to generate labels automatically from Datatype syntax, include the zero-dependency <a href="datatype-a11y.js"><code>datatype-a11y.js</code></a> helper:</p>
+  <pre><code>&lt;script src="datatype-a11y.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // Auto-label existing .chart and .datatype elements on the page
+  DatatypeA11y.enhanceCharts();
+
+  // Or generate an accessible label / full &lt;span&gt; string
+  const label = DatatypeA11y.formatChartLabel('{b:30,70,50,90}');
+  // "Bar chart, 4 columns, values from left to right: 30, 70, 50, 90"
+
+  const html = DatatypeA11y.renderAccessibleChart('{p:65}');
+  // &lt;span class="chart" role="img" aria-label="Pie chart, value is 65%"&gt;{p:65}&lt;/span&gt;
+&lt;/script&gt;</code></pre>
+  <p>It also works as a CommonJS module in Node.js (<code>const { formatChartLabel } = require('./datatype-a11y.js');</code>) and supports <code>{ title, unit, overwrite }</code> options.</p>
+
+  </section>
+
   <section>
   <h2>Best Practices</h2>
 
@@ -298,15 +327,15 @@ font-variant-ligatures: common-ligatures contextual;</code></pre>
   <pre><code>/\{[blp]:\d+(?:,\d+)*\}/g</code></pre>
 
   <h3>2. Wrapping in HTML</h3>
-  <p>Wrap matches in a span with the font applied:</p>
-  <pre><code>&lt;span class="datatype"&gt;{l:20,40,60}&lt;/span&gt;</code></pre>
+  <p>Wrap matches in a span with the font applied, plus <code>role="img"</code> and an <code>aria-label</code>:</p>
+  <pre><code>&lt;span class="datatype" role="img" aria-label="Sparkline, 3 points, values from left to right: 20, 40, 60"&gt;{l:20,40,60}&lt;/span&gt;</code></pre>
 
   <h3>3. Example: Vanilla JavaScript</h3>
-  <pre><code>function renderDatatype(text) {
+  <pre><code>const { renderAccessibleChart } = require('./datatype-a11y.js'); // or window.DatatypeA11y
+
+function renderDatatype(text) {
   const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
-  return text.replace(pattern, match =&gt;
-    `&lt;span class="datatype"&gt;${match}&lt;/span&gt;`
-  );
+  return text.replace(pattern, match =&gt; renderAccessibleChart(match, 'datatype'));
 }
 
 // Usage
@@ -315,7 +344,9 @@ const output = renderDatatype(input);
 document.getElementById('output').innerHTML = output;</code></pre>
 
   <h3>4. Example: Markdown-it Plugin</h3>
-  <pre><code>function datatypePlugin(md) {
+  <pre><code>const { renderAccessibleChart } = require('./datatype-a11y.js');
+
+function datatypePlugin(md) {
   const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
 
   md.core.ruler.push('datatype', state =&gt; {
@@ -324,9 +355,9 @@ document.getElementById('output').innerHTML = output;</code></pre>
 
       for (const child of token.children) {
         if (child.type === 'text' && pattern.test(child.content)) {
-          // Wrap chart syntax in HTML
+          // Wrap chart syntax in accessible HTML
           child.content = child.content.replace(pattern,
-            match =&gt; `&lt;span class="datatype"&gt;${match}&lt;/span&gt;`
+            match =&gt; renderAccessibleChart(match, 'datatype')
           );
           child.type = 'html_inline';
         }
@@ -340,7 +371,9 @@ const md = require('markdown-it')();
 md.use(datatypePlugin);</code></pre>
 
   <h3>5. Example: React Component</h3>
-  <pre><code>function Chart({ children }) {
+  <pre><code>import { formatChartLabel } from './datatype-a11y.js';
+
+function Chart({ children }) {
   const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
 
   const parts = children.split(pattern);
@@ -352,7 +385,13 @@ md.use(datatypePlugin);</code></pre>
         &lt;React.Fragment key={i}&gt;
           {text}
           {matches[i] && (
-            &lt;span className="datatype"&gt;{matches[i]}&lt;/span&gt;
+            &lt;span
+              className="datatype"
+              role="img"
+              aria-label={formatChartLabel(matches[i]) || undefined}
+            &gt;
+              {matches[i]}
+            &lt;/span&gt;
           )}
         &lt;/React.Fragment&gt;
       ))}
@@ -421,10 +460,14 @@ document.querySelectorAll('pre code').forEach(block => {
   // Detect language based on content
   if (code.includes('@font-face') || code.includes('font-family:') || code.includes('.chart {')) {
     block.className = 'language-css';
-  } else if (code.includes('function ') || code.includes('const ') || code.includes('=>')) {
+  } else if (code.trimStart().startsWith('<') || code.includes('<link ') || code.includes('<p>') || code.includes('<span')) {
+    if (code.includes('function ') || code.includes('=>') || code.includes('import ')) {
+      block.className = 'language-javascript';
+    } else {
+      block.className = 'language-html markup';
+    }
+  } else if (code.includes('function ') || code.includes('const ') || code.includes('=>') || code.includes('import ')) {
     block.className = 'language-javascript';
-  } else if (code.includes('<link ') || code.includes('<p>') || code.includes('<span')) {
-    block.className = 'language-html markup';
   } else if (code.includes('npm install') || code.includes('python ')) {
     block.className = 'language-bash';
   }
