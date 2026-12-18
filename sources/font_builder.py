@@ -272,6 +272,15 @@ def build_variable_font(master_fonts, axes_config, named_instances=None):
     # Build the variable font
     vf, _, _ = varLib.build(ds)
 
+    # Add identity avar table for axis mapping compliance (Google Fonts mandatory_avar_table)
+    from fontTools.ttLib import newTable
+    avar_table = newTable("avar")
+    avar_table.segments = {
+        "wdth": {-1.0: -1.0, 0.0: 0.0, 1.0: 1.0},
+        "wght": {-1.0: -1.0, 0.0: 0.0, 1.0: 1.0},
+    }
+    vf["avar"] = avar_table
+
     # Explicitly re-set fontRevision: varLib.build() may override it
     vf["head"].fontRevision = float(FONT_VERSION)
 

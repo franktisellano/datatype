@@ -25,6 +25,7 @@ def font():
 
 def test_variable_font_has_required_tables(font):
     required_tables = {
+        "avar",
         "cmap",
         "fvar",
         "gvar",

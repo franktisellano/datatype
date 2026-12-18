@@ -11,10 +11,11 @@ fonts {
   filename: "Datatype[wdth,wght].ttf"
   post_script_name: "Datatype-Regular"
   full_name: "Datatype Regular"
-  copyright: "Copyright 2026 The Datatype Project Authors (https://github.com/franktisellano/datatype)"
+  copyright: "Copyright 2026 The Datatype Project Authors (https://github.com/franktisellano/datatype); Copyright 2017 IBM Corp."
 }
 
 subsets: "latin"
+subsets: "latin-ext"
 subsets: "menu"
 
 axes {
@@ -41,7 +42,7 @@ registry_default_overrides {
 
 source {
   repository_url: "https://github.com/franktisellano/datatype"
-  commit: "5fb35be99482fd663b728f267ea610fe45be7395"
+  commit: "2d8e8817846471ccce1802c21d3027d9dfacbb61"
   files {
     source_file: "fonts/variable/Datatype[wdth,wght].ttf"
     dest_file: "Datatype[wdth,wght].ttf"

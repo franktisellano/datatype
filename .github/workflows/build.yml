@@ -140,7 +140,6 @@ jobs:
           --ghmarkdown fontbakery-report.md \
           "fonts/variable/Datatype[wdth,wght].ttf" \
           2>&1 | tee fontbakery-output.txt
-      continue-on-error: true
 
     - name: Upload validation report
       uses: actions/upload-artifact@v6

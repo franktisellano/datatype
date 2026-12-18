@@ -12,10 +12,6 @@ exclude_checks:
   # Text glyphs are fixed-width and intentionally do not use pair kerning.
   - gpos_kerning_info
 
-  # Both variable axes currently use linear mappings, so an identity avar table
-  # would add no information.
-  - mandatory_avar_table
-
   # Repository content used only when submitting a family to google/fonts.
   - googlefonts/article/images
 

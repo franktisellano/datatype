@@ -11,10 +11,11 @@ fonts {
   filename: "Datatype[wdth,wght].ttf"
   post_script_name: "Datatype-Regular"
   full_name: "Datatype Regular"
-  copyright: "Copyright 2026 The Datatype Project Authors (https://github.com/franktisellano/datatype)"
+  copyright: "Copyright 2026 The Datatype Project Authors (https://github.com/franktisellano/datatype); Copyright 2017 IBM Corp."
 }
 
 subsets: "latin"
+subsets: "latin-ext"
 subsets: "menu"
 
 axes {
