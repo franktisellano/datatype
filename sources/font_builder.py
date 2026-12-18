@@ -18,8 +18,7 @@ from sources.config import (
 
 COPYRIGHT_TEXT = (
     "Copyright 2026 The Datatype Project Authors "
-    "(https://github.com/franktisellano/datatype); "
-    "Copyright 2017 IBM Corp."
+    "(https://github.com/franktisellano/datatype)"
 )
 
 
@@ -157,7 +156,7 @@ def build_font(glyph_data, feature_code, style=REGULAR_STYLE, family_name=FAMILY
     os2.panose.bFamilyType = 2   # Latin Text
     os2.panose.bSerifStyle = 11  # Sans Serif
     os2.panose.bWeight = 5       # Book (will vary with weight axis)
-    os2.panose.bProportion = 0   # Mixed-width design: fixed-width text plus chart glyphs
+    os2.panose.bProportion = 9   # Monospaced (ASCII glyphs are fixed-width; matches live GF MONOSPACE)
     os2.panose.bContrast = 0     # Any
     os2.panose.bStrokeVariation = 0  # Any
     os2.panose.bArmStyle = 0     # Any

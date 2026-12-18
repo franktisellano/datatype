@@ -1,7 +1,7 @@
 name: "Datatype"
 designer: "Frank Tisellano"
 license: "OFL"
-category: "SANS_SERIF"
+category: "MONOSPACE"
 date_added: "2026-02-15"
 
 fonts {
@@ -11,7 +11,7 @@ fonts {
   filename: "Datatype[wdth,wght].ttf"
   post_script_name: "Datatype-Regular"
   full_name: "Datatype Regular"
-  copyright: "Copyright 2026 The Datatype Project Authors (https://github.com/franktisellano/datatype); Copyright 2017 IBM Corp."
+  copyright: "Copyright 2026 The Datatype Project Authors (https://github.com/franktisellano/datatype)"
 }
 
 subsets: "latin"
@@ -55,4 +55,4 @@ source {
 }
 
 stroke: "SANS_SERIF"
-classifications: "SYMBOLS"
+classifications: "MONOSPACE"

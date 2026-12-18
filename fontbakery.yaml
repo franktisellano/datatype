@@ -2,8 +2,9 @@
 # Keep intentional exceptions explicit so the remaining report stays actionable.
 exclude_checks:
   # Printable ASCII is deliberately monospaced while chart ligatures have
-  # data-dependent advances. FontBakery only models fully mono/proportional
-  # families, so its monospacing heuristic cannot represent this hybrid.
+  # data-dependent advances. With bProportion=9 (matching live Google Fonts
+  # MONOSPACE metadata) this only emits mixed-width warnings (0 FAILs even
+  # without exclusions); excluded here to keep CI output focused.
   - opentype/monospace
 
   # The generated chart vocabulary requires more than 10,000 glyphs.
