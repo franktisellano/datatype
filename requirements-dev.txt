@@ -1,3 +1,5 @@
 -r requirements.txt
 fontbakery==1.1.0
 gftools==0.9.63
+pytest>=8.0.0
+uharfbuzz>=0.40.0

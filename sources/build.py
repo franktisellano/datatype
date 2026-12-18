@@ -67,6 +67,7 @@ feature calt {{
     lookup spark_combine_single;
     lookup spark_close;
     lookup spark_resolve_pairs;
+    lookup pie_liga;
 }} calt;
 """
 

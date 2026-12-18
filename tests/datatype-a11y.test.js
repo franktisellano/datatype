@@ -1,0 +1,164 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const {
+  formatChartLabel,
+  describeChartText,
+  enhanceChartElement,
+  enhanceCharts,
+  renderAccessibleChart,
+} = require('../docs/datatype-a11y.js');
+
+test('formatChartLabel formats bar charts', () => {
+  assert.equal(
+    formatChartLabel('{b:30,70,50,90}'),
+    'Bar chart, 4 columns, values from left to right: 30, 70, 50, 90'
+  );
+  assert.equal(
+    formatChartLabel('{b:50}'),
+    'Bar chart, 1 column, value: 50'
+  );
+  assert.equal(
+    formatChartLabel('{b:0,100}'),
+    'Bar chart, 2 columns, values from left to right: 0, 100'
+  );
+});
+
+test('formatChartLabel formats sparklines', () => {
+  assert.equal(
+    formatChartLabel('{l:10,50,30,80,20}'),
+    'Sparkline, 5 points, values from left to right: 10, 50, 30, 80, 20'
+  );
+  assert.equal(
+    formatChartLabel('{l:42}'),
+    'Sparkline, 1 point, value: 42'
+  );
+});
+
+test('formatChartLabel formats pie charts', () => {
+  assert.equal(formatChartLabel('{p:65}'), 'Pie chart, value is 65%');
+  assert.equal(formatChartLabel('{p:0}'), 'Pie chart, value is 0%');
+  assert.equal(formatChartLabel('{p:100}'), 'Pie chart, value is 100%');
+});
+
+test('formatChartLabel supports title and unit options and whitespace trimming', () => {
+  assert.equal(
+    formatChartLabel('{b:30,70}', { title: 'Q1 sales' }),
+    'Q1 sales: Bar chart, 2 columns, values from left to right: 30, 70'
+  );
+  assert.equal(
+    formatChartLabel('{p:65}', { unit: '' }),
+    'Pie chart, value is 65'
+  );
+  assert.equal(
+    formatChartLabel('{b:12,34}', { unit: 'ms' }),
+    'Bar chart, 2 columns, values from left to right: 12ms, 34ms'
+  );
+  assert.equal(
+    formatChartLabel('{l:12,34}', { unit: 'ms' }),
+    'Sparkline, 2 points, values from left to right: 12ms, 34ms'
+  );
+  assert.equal(formatChartLabel('  {p:65}  '), 'Pie chart, value is 65%');
+});
+
+test('formatChartLabel rejects invalid expressions with null', () => {
+  const invalid = [
+    '',
+    null,
+    undefined,
+    'hello',
+    '{b:}',
+    '{p:10,20}',
+    '{b:101}',
+    '{p:101}',
+    '{x:50}',
+    '{b:-5,10}',
+    '{b:10,}',
+    '{b:10,abc}',
+    '{b:10',
+  ];
+  for (const input of invalid) {
+    assert.equal(formatChartLabel(input), null, `Expected null for ${String(input)}`);
+  }
+});
+
+test('describeChartText formats single, multiple, and empty chart strings', () => {
+  assert.equal(
+    describeChartText('{b:30,70,50,90}'),
+    'Bar chart, 4 columns, values from left to right: 30, 70, 50, 90'
+  );
+  assert.equal(
+    describeChartText('{b:30,70,20,90}   {l:20,50,30,80,10}   {p:65}'),
+    'Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%'
+  );
+  assert.equal(describeChartText('No chart syntax here'), null);
+});
+
+function createMockElement(textContent, initialAttrs = {}) {
+  const attrs = { ...initialAttrs };
+  return {
+    textContent,
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null;
+    },
+    setAttribute(name, value) {
+      attrs[name] = String(value);
+    },
+  };
+}
+
+test('enhanceChartElement adds role and aria-label and respects existing labels', () => {
+  const el = createMockElement('{b:30,70,50,90}');
+  const label = enhanceChartElement(el);
+  assert.equal(label, 'Bar chart, 4 columns, values from left to right: 30, 70, 50, 90');
+  assert.equal(el.getAttribute('role'), 'img');
+  assert.equal(el.getAttribute('aria-label'), label);
+
+  const prelabeled = createMockElement('{p:75}', { 'aria-label': 'Custom label' });
+  enhanceChartElement(prelabeled);
+  assert.equal(prelabeled.getAttribute('aria-label'), 'Custom label');
+
+  enhanceChartElement(prelabeled, { overwrite: true });
+  assert.equal(prelabeled.getAttribute('aria-label'), 'Pie chart, value is 75%');
+  assert.equal(prelabeled.getAttribute('role'), 'img');
+
+  const plain = createMockElement('Plain text');
+  assert.equal(enhanceChartElement(plain), null);
+  assert.equal(plain.getAttribute('role'), null);
+  assert.equal(plain.getAttribute('aria-label'), null);
+});
+
+test('enhanceCharts enhances matching elements in root', () => {
+  const c1 = createMockElement('{p:40}');
+  const c2 = createMockElement('Not a chart');
+  const c3 = createMockElement('{l:10,20,30}');
+  const root = {
+    querySelectorAll(selector) {
+      assert.equal(selector, '.chart');
+      return [c1, c2, c3];
+    },
+  };
+
+  const enhanced = enhanceCharts('.chart', root);
+  assert.deepEqual(enhanced, [c1, c3]);
+  assert.equal(c1.getAttribute('aria-label'), 'Pie chart, value is 40%');
+  assert.equal(c3.getAttribute('aria-label'), 'Sparkline, 3 points, values from left to right: 10, 20, 30');
+  assert.equal(c2.getAttribute('aria-label'), null);
+});
+
+test('renderAccessibleChart renders accessible span HTML and escapes special chars', () => {
+  assert.equal(
+    renderAccessibleChart('{b:30,70,50,90}'),
+    '<span class="chart" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 50, 90">{b:30,70,50,90}</span>'
+  );
+  assert.equal(
+    renderAccessibleChart('{p:65}', 'my-chart "x"', { title: 'A & B <test>' }),
+    '<span class="my-chart &quot;x&quot;" role="img" aria-label="A &amp; B &lt;test&gt;: Pie chart, value is 65%">{p:65}</span>'
+  );
+  assert.equal(
+    renderAccessibleChart('<script>alert(1)</script>'),
+    '&lt;script&gt;alert(1)&lt;/script&gt;'
+  );
+});

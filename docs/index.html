@@ -502,7 +502,7 @@
 <div class="hero">
   <h1>Datatype</h1>
   <p class="tagline">A variable font that turns text into charts.</p>
-  <div class="demo">{b:20,55,40,80,65}&nbsp;&nbsp;&nbsp;{l:10,40,25,70,50,90}&nbsp;&nbsp;&nbsp;{p:73}&nbsp;&nbsp;&nbsp;{b:85,30,60,10,45}&nbsp;&nbsp;&nbsp;{l:50,20,80,35,65,10}&nbsp;&nbsp;&nbsp;{p:41}</div>
+  <div class="demo" role="img" aria-label="Sample bar charts, sparklines, and pie charts rendered with the Datatype font">{b:20,55,40,80,65}&nbsp;&nbsp;&nbsp;{l:10,40,25,70,50,90}&nbsp;&nbsp;&nbsp;{p:73}&nbsp;&nbsp;&nbsp;{b:85,30,60,10,45}&nbsp;&nbsp;&nbsp;{l:50,20,80,35,65,10}&nbsp;&nbsp;&nbsp;{p:41}</div>
 </div>
 
 <!-- CTA bar -->
@@ -524,17 +524,17 @@
     </p>
     <div class="syntax-grid">
       <div class="syntax-card">
-        <div class="rendered">{b:30,70,50,90}</div>
+        <div class="rendered" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 50, 90">{b:30,70,50,90}</div>
         <code>{b:30,70,50,90}</code>
         <div class="type-label">Bar chart</div>
       </div>
       <div class="syntax-card">
-        <div class="rendered">{l:10,50,30,80,20}</div>
+        <div class="rendered" role="img" aria-label="Sparkline, 5 points, values from left to right: 10, 50, 30, 80, 20">{l:10,50,30,80,20}</div>
         <code>{l:10,50,30,80,20}</code>
         <div class="type-label">Sparkline</div>
       </div>
       <div class="syntax-card">
-        <div class="rendered">{p:65}</div>
+        <div class="rendered" role="img" aria-label="Pie chart, value is 65%">{p:65}</div>
         <code>{p:65}</code>
         <div class="type-label">Pie chart</div>
       </div>
@@ -552,21 +552,21 @@
     </p>
     <div class="axes-controls">
       <div class="axis-control">
-        <label>Width</label>
+        <label for="wdthSlider">Width</label>
         <div class="control-row">
           <input type="range" id="wdthSlider" min="0" max="100" value="50" step="1">
           <span class="val" id="wdthVal">50</span>
         </div>
       </div>
       <div class="axis-control">
-        <label>Weight</label>
+        <label for="thckSlider">Weight</label>
         <div class="control-row">
           <input type="range" id="thckSlider" min="100" max="900" value="400" step="1">
           <span class="val" id="thckVal">400</span>
         </div>
       </div>
       <div class="axis-control">
-        <label>Size</label>
+        <label for="axesSizeSelect">Size</label>
         <div class="control-row">
           <select id="axesSizeSelect">
             <option value="8">8px</option>
@@ -584,7 +584,7 @@
         </div>
       </div>
     </div>
-    <div class="axes-demo" id="axesDemo" style="--axes-wdth: 50%; --axes-wght: 400; font-size: 48px;">
+    <div class="axes-demo" id="axesDemo" role="img" aria-label="Bar chart, 7 columns, values from left to right: 15, 45, 80, 30, 60, 90, 20; Sparkline, 8 points, values from left to right: 5, 35, 20, 70, 45, 85, 30, 60; Pie chart, value is 52%" style="--axes-wdth: 50%; --axes-wght: 400; font-size: 48px;">
       {b:15,45,80,30,60,90,20} &nbsp; {l:5,35,20,70,45,85,30,60} &nbsp; {p:52}
     </div>
   </div>
@@ -598,27 +598,27 @@
     <div id="sizeComparison">
       <div class="size-row">
         <span class="sz">14px</span>
-        <span class="sample" style="font-size:14px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:14px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
       </div>
       <div class="size-row">
         <span class="sz">18px</span>
-        <span class="sample" style="font-size:18px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:18px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
       </div>
       <div class="size-row">
         <span class="sz">24px</span>
-        <span class="sample" style="font-size:24px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:24px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
       </div>
       <div class="size-row">
         <span class="sz">36px</span>
-        <span class="sample" style="font-size:36px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:36px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
       </div>
       <div class="size-row">
         <span class="sz">48px</span>
-        <span class="sample" style="font-size:48px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:48px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
       </div>
       <div class="size-row">
         <span class="sz">64px</span>
-        <span class="sample" style="font-size:64px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:64px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
       </div>
     </div>
   </div>
@@ -642,31 +642,31 @@
       <tbody>
         <tr>
           <td><span class="ticker">AAPL</span><span class="company">Apple</span></td>
-          <td><span class="spark down">{l:40,25,1,0,34,73,93,100,85,26}</span></td>
+          <td><span class="spark down" role="img" aria-label="Apple 30-day trend: Sparkline, 10 points, values from left to right: 40, 25, 1, 0, 34, 73, 93, 100, 85, 26">{l:40,25,1,0,34,73,93,100,85,26}</span></td>
           <td class="price">$255.78</td>
           <td><span class="change down">-2.27%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">MSFT</span><span class="company">Microsoft</span></td>
-          <td><span class="spark down">{l:86,86,75,100,52,39,0,26,14,10}</span></td>
+          <td><span class="spark down" role="img" aria-label="Microsoft 30-day trend: Sparkline, 10 points, values from left to right: 86, 86, 75, 100, 52, 39, 0, 26, 14, 10">{l:86,86,75,100,52,39,0,26,14,10}</span></td>
           <td class="price">$401.32</td>
           <td><span class="change down">-0.13%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">NVDA</span><span class="company">Nvidia</span></td>
-          <td><span class="spark down">{l:55,70,63,71,100,67,0,88,88,53}</span></td>
+          <td><span class="spark down" role="img" aria-label="Nvidia 30-day trend: Sparkline, 10 points, values from left to right: 55, 70, 63, 71, 100, 67, 0, 88, 88, 53">{l:55,70,63,71,100,67,0,88,88,53}</span></td>
           <td class="price">$182.81</td>
           <td><span class="change down">-2.21%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">TSLA</span><span class="company">Tesla</span></td>
-          <td><span class="spark up">{l:81,77,100,73,37,47,0,39,60,39}</span></td>
+          <td><span class="spark up" role="img" aria-label="Tesla 30-day trend: Sparkline, 10 points, values from left to right: 81, 77, 100, 73, 37, 47, 0, 39, 60, 39">{l:81,77,100,73,37,47,0,39,60,39}</span></td>
           <td class="price">$417.44</td>
           <td><span class="change up">+0.09%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">AMZN</span><span class="company">Amazon</span></td>
-          <td><span class="spark down">{l:86,91,81,90,97,100,54,23,12,0}</span></td>
+          <td><span class="spark down" role="img" aria-label="Amazon 30-day trend: Sparkline, 10 points, values from left to right: 86, 91, 81, 90, 97, 100, 54, 23, 12, 0">{l:86,91,81,90,97,100,54,23,12,0}</span></td>
           <td class="price">$198.79</td>
           <td><span class="change down">-0.41%</span></td>
         </tr>
@@ -678,27 +678,27 @@
     <div class="inline-block serif-block">
       <div class="font-label">Merriweather (Serif)</div>
       <div class="prose">
-        Revenue grew steadily through Q3 <span class="d">{l:15,28,40,52,63,78,88,95,74,58}</span> before
-        a seasonal dip. Market share <span class="d">{p:34}</span> held firm against competitors,
-        and our product mix <span class="d">{b:60,45,80,30}</span> shifted toward higher margins.
+        Revenue grew steadily through Q3 <span class="d" role="img" aria-label="Sparkline, 10 points, values from left to right: 15, 28, 40, 52, 63, 78, 88, 95, 74, 58">{l:15,28,40,52,63,78,88,95,74,58}</span> before
+        a seasonal dip. Market share <span class="d" role="img" aria-label="Pie chart, value is 34%">{p:34}</span> held firm against competitors,
+        and our product mix <span class="d" role="img" aria-label="Bar chart, 4 columns, values from left to right: 60, 45, 80, 30">{b:60,45,80,30}</span> shifted toward higher margins.
       </div>
     </div>
 
     <div class="inline-block sans-block">
       <div class="font-label">IBM Plex Sans (Sans-serif)</div>
       <div class="prose">
-        The patient's heart rate <span class="d">{l:68,82,55,90,42,78,60,85}</span> remained within
-        normal range. Blood oxygen <span class="d">{p:97}</span> was excellent, and the weekly
-        activity breakdown <span class="d">{b:25,40,55,75,90}</span> showed consistent improvement.
+        The patient's heart rate <span class="d" role="img" aria-label="Sparkline, 8 points, values from left to right: 68, 82, 55, 90, 42, 78, 60, 85">{l:68,82,55,90,42,78,60,85}</span> remained within
+        normal range. Blood oxygen <span class="d" role="img" aria-label="Pie chart, value is 97%">{p:97}</span> was excellent, and the weekly
+        activity breakdown <span class="d" role="img" aria-label="Bar chart, 5 columns, values from left to right: 25, 40, 55, 75, 90">{b:25,40,55,75,90}</span> showed consistent improvement.
       </div>
     </div>
 
     <div class="inline-block mono-block">
       <div class="font-label">Fira Code (Monospace)</div>
       <div class="prose">
-        cpu_load <span class="d">{l:15,45,90,30,75,20,85,95}</span> spiking
-        mem_used <span class="d">{p:78}</span>
-        req/s by endpoint <span class="d">{b:90,35,70,15,60}</span>
+        cpu_load <span class="d" role="img" aria-label="Sparkline, 8 points, values from left to right: 15, 45, 90, 30, 75, 20, 85, 95">{l:15,45,90,30,75,20,85,95}</span> spiking
+        mem_used <span class="d" role="img" aria-label="Pie chart, value is 78%">{p:78}</span>
+        req/s by endpoint <span class="d" role="img" aria-label="Bar chart, 5 columns, values from left to right: 90, 35, 70, 15, 60">{b:90,35,70,15,60}</span>
       </div>
     </div>
   </div>
@@ -725,13 +725,13 @@
   <span class="prop">font-weight</span>: <span class="val">400</span>;
 }</div>
 
-    <div class="code-block"><span class="comment">&lt;!-- Then just type --&gt;</span>
-Sales <span class="sel">&lt;span class="chart"&gt;</span>{l:20,40,70,50,90}<span class="sel">&lt;/span&gt;</span> are up.
-Budget <span class="sel">&lt;span class="chart"&gt;</span>{p:73}<span class="sel">&lt;/span&gt;</span> utilized.
-Results <span class="sel">&lt;span class="chart"&gt;</span>{b:30,70,20,90}<span class="sel">&lt;/span&gt;</span> by quarter.
+    <div class="code-block"><span class="comment">&lt;!-- Add role="img" and aria-label so screen readers announce the data instead of raw syntax --&gt;</span>
+Sales <span class="sel">&lt;span class="chart" role="img" aria-label="Sparkline, 5 points, values from left to right: 20, 40, 70, 50, 90"&gt;</span>{l:20,40,70,50,90}<span class="sel">&lt;/span&gt;</span> are up.
+Budget <span class="sel">&lt;span class="chart" role="img" aria-label="Pie chart, value is 73%"&gt;</span>{p:73}<span class="sel">&lt;/span&gt;</span> utilized.
+Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90"&gt;</span>{b:30,70,20,90}<span class="sel">&lt;/span&gt;</span> by quarter.
 </div>
 
-    <p>It's easy to use Datatype on the web. See the <a href="integrations.html" style="color:var(--muted);">integration guide</a> for setup instructions.</p>
+    <p>It's easy to use Datatype on the web. See the <a href="integrations.html" style="color:var(--muted);">integration guide</a> for setup instructions, or the <a href="integrations.html#accessibility" style="color:var(--muted);">accessibility guide</a> and optional <code>datatype-a11y.js</code> label helper.</p>
 
     <!-- <p>The <a href="integrations.html" style="color:var(--muted);border-bottom:1px solid var(--border)">datatype-remark plugin</a> makes Datatype chart syntax work out of the box in Next.js, Astro, Docusaurus, and more.</p> -->
 
@@ -739,7 +739,7 @@ Results <span class="sel">&lt;span class="chart"&gt;</span>{b:30,70,20,90}<span 
       <h3>Bar charts <code>{b:values}</code></h3>
       <p>Comma-separated values, each 0&ndash;100. Up to 20 bars.</p>
       <div class="ref-example">
-        <div class="rendered">{b:15,45,80,30,60}</div>
+        <div class="rendered" role="img" aria-label="Bar chart, 5 columns, values from left to right: 15, 45, 80, 30, 60">{b:15,45,80,30,60}</div>
         <code>{b:15,45,80,30,60}</code>
         <div class="ref-details">5 bars &mdash; values set bar height as a percentage</div>
       </div>
@@ -749,7 +749,7 @@ Results <span class="sel">&lt;span class="chart"&gt;</span>{b:30,70,20,90}<span 
       <h3>Sparklines <code>{l:values}</code></h3>
       <p>Comma-separated values, each 0&ndash;100. Up to 20 points.</p>
       <div class="ref-example">
-        <div class="rendered">{l:10,40,25,70,50,90,35}</div>
+        <div class="rendered" role="img" aria-label="Sparkline, 7 points, values from left to right: 10, 40, 25, 70, 50, 90, 35">{l:10,40,25,70,50,90,35}</div>
         <code>{l:10,40,25,70,50,90,35}</code>
         <div class="ref-details">7 points &mdash; values set point height as a percentage</div>
       </div>
@@ -759,7 +759,7 @@ Results <span class="sel">&lt;span class="chart"&gt;</span>{b:30,70,20,90}<span 
       <h3>Pie charts <code>{p:value}</code></h3>
       <p>A single value, 0&ndash;100, representing the percentage filled.</p>
       <div class="ref-example">
-        <div class="rendered">{p:62}</div>
+        <div class="rendered" role="img" aria-label="Pie chart, value is 62%">{p:62}</div>
         <code>{p:62}</code>
         <div class="ref-details">62% filled</div>
       </div>
