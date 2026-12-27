@@ -59,3 +59,15 @@ test('different progress values visibly produce different fills', async ({ page 
 
   expect(quarter.equals(threeQuarters)).toBe(false);
 });
+
+test('pie chart substitutes when standard ligatures (liga) are disabled', async ({ page }) => {
+  const caltOnlyWidth = await page.locator('#pie-calt-only').evaluate(
+    element => element.getBoundingClientRect().width
+  );
+  const literalWidth = await page.locator('#pie-raw').evaluate(
+    element => element.getBoundingClientRect().width
+  );
+
+  expect(caltOnlyWidth).toBeGreaterThan(0);
+  expect(caltOnlyWidth).toBeLessThan(literalWidth * 0.75);
+});

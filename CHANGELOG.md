@@ -5,6 +5,21 @@ All notable changes to the Datatype Project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-17
+
+### Fixed
+- **Pie charts in Apple Keynote and `calt`-only apps**: Registered the pie chart lookup (`pie_liga`) under Contextual Alternates (`calt`) in addition to Standard Ligatures (`liga`), so `{p:value}` works out of the box in Apple Keynote, Google Docs/Sheets/Slides, and other apps that disable `liga` by default (#5)
+- **TrueType outline contour winding**: Corrected contour winding directions for bar charts, pie charts, `.notdef`, and imported Latin glyphs (via PR #3)
+
+### Added
+- **Accessibility support & documentation**: Added `role="img"` and descriptive `aria-label` examples across the specimen site, integration guide, and README, plus an optional zero-dependency JavaScript label helper (`docs/datatype-a11y.js`) for screen readers (#6)
+- **Automated testing & enforced validation**: Added Python unit tests, HarfBuzz and macOS CoreText shaping regression tests, documentation accessibility tests, Node tests for the JS helper, and Playwright cross-browser tests (Chromium, Firefox, WebKit), with `fontbakery check-googlefonts` enforced in CI (PR #3, #5, #6)
+- **Identity `avar` table**: Added linear axis-variation mappings to the variable font for Google Fonts compliance
+- **Third-party attribution**: Added `NOTICE.txt` crediting IBM Plex Mono outlines
+
+### Changed
+- **Version bump & Google Fonts alignment**: Bumped font version to `1.300` (`v1.3.0`) and aligned `METADATA.pb`, `OFL.txt`, `DESCRIPTION.en_us.html`, and PANOSE `bProportion` with live Google Fonts packaging
+
 ## [1.1.0] - 2026-02-15
 
 ### Changed
@@ -73,5 +88,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ⚠️ Pie charts may require manual `liga` feature enablement
 - ⚠️ Some applications don't support variable width axis
 
+[1.3.0]: https://github.com/franktisellano/datatype/releases/tag/v1.3.0
 [1.1.0]: https://github.com/franktisellano/datatype/releases/tag/v1.1.0
 [1.0.0]: https://github.com/franktisellano/datatype/releases/tag/v1.0.0
