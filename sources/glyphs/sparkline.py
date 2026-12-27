@@ -1,6 +1,7 @@
 """Sparkline glyph drawing and OpenType feature generation."""
 
 import math
+from sources.glyphs.chart_numbers import number_lookups
 from sources.config import (
     CHART_HEIGHT, CHART_BASELINE, SPARK_LINE_THICKNESS,
     MAX_VALUE, MAX_SPARK_DATA_POINTS, FontParams,
@@ -16,12 +17,17 @@ def _height_for_value(v, max_value):
     usable = CHART_HEIGHT - 2 * margin
     if max_value == 0:
         return int(CHART_BASELINE + margin)
-    return int(CHART_BASELINE + margin + usable * v / max_value)
+    return round(CHART_BASELINE + margin + usable * v / max_value)
 
 
 def _signed_position(value, max_value):
-    """Map -max_value..max_value onto the existing 0..max_value positions."""
-    return (value + max_value + 1) // 2
+    """Use half steps for odd values while retaining existing whole-step names."""
+    whole, half = divmod(value + max_value, 2)
+    return f"{whole}h" if half else str(whole)
+
+
+def _positions(max_value):
+    return [_signed_position(v, max_value) for v in range(-max_value, max_value + 1)]
 
 
 def _draw_circle(pen, cx, cy, r):
@@ -110,9 +116,13 @@ def draw_sparkline_glyphs(glyph_data, params=None):
         glyph_data[f"spark_nd{d}"] = (0, None)
 
     # Endpoint glyphs — full circle at the last data point's height
-    for v in range(0, max_value + 1):
+    positions = _positions(max_value)
+    heights = {
+        pos: _height_for_value(i, 2 * max_value)
+        for i, pos in enumerate(positions)
+    }
+    for v, cy in heights.items():
         name = f"spark_p{v}"
-        cy = _height_for_value(v, max_value)
 
         def make_cap(c_y, r):
             def draw(pen):
@@ -121,49 +131,57 @@ def draw_sparkline_glyphs(glyph_data, params=None):
 
         glyph_data[name] = (params.point_width, make_cap(cy, half_t))
 
-    # Segment glyphs: circle at start + rectangle body + circle at end.
-    # Three separate CW contours (matching canvas tool geometry exactly).
-    for a in range(0, max_value + 1):
-        for b in range(0, max_value + 1):
+    def make_segment(ys, ye, sw, ht):
+        def draw(pen):
+            if ht < 1:
+                return
+
+            # Circle at start point
+            _draw_circle(pen, 0, ys, ht)
+
+            # Circle at end point
+            _draw_circle(pen, sw, ye, ht)
+
+            # Rectangle body connecting them
+            dx = float(sw)
+            dy = float(ye - ys)
+            length = math.sqrt(dx * dx + dy * dy)
+
+            nx = -dy / length
+            ny = dx / length
+            ox = ht * nx
+            oy = ht * ny
+
+            c1 = (round(0 - ox), round(ys - oy))
+            c2 = (round(sw - ox), round(ye - oy))
+            c3 = (round(sw + ox), round(ye + oy))
+            c4 = (round(0 + ox), round(ys + oy))
+
+            # Rectangle CW
+            pen.moveTo(c1)
+            pen.lineTo(c4)
+            pen.lineTo(c3)
+            pen.lineTo(c2)
+            pen.closePath()
+        return draw
+
+    # Segments with the same rise share one outline. Translating it in a
+    # composite keeps the 201 × 201 pairs compact across all variable masters.
+    outlines = {}
+    for a, start in heights.items():
+        for b, end in heights.items():
             name = f"spark_{a}_to_{b}"
-            y_start = _height_for_value(a, max_value)
-            y_end = _height_for_value(b, max_value)
+            rise = end - start
+            if rise not in outlines:
+                outlines[rise] = (name, start)
+                draw = make_segment(start, end, seg_width, half_t)
+            else:
+                base, origin = outlines[rise]
 
-            def make_segment(ys, ye, sw, ht):
-                def draw(pen):
-                    if ht < 1:
-                        return
+                def draw(pen, base=base, offset=start - origin):
+                    pen.addComponent(base, (1, 0, 0, 1, 0, offset))
 
-                    # Circle at start point
-                    _draw_circle(pen, 0, ys, ht)
-
-                    # Circle at end point
-                    _draw_circle(pen, sw, ye, ht)
-
-                    # Rectangle body connecting them
-                    dx = float(sw)
-                    dy = float(ye - ys)
-                    length = math.sqrt(dx * dx + dy * dy)
-
-                    nx = -dy / length
-                    ny = dx / length
-                    ox = ht * nx
-                    oy = ht * ny
-
-                    c1 = (round(0 - ox), round(ys - oy))
-                    c2 = (round(sw - ox), round(ye - oy))
-                    c3 = (round(sw + ox), round(ye + oy))
-                    c4 = (round(0 + ox), round(ys + oy))
-
-                    # Rectangle CW
-                    pen.moveTo(c1)
-                    pen.lineTo(c4)
-                    pen.lineTo(c3)
-                    pen.lineTo(c2)
-                    pen.closePath()
-                return draw
-
-            glyph_data[name] = (seg_width, make_segment(y_start, y_end, seg_width, half_t))
+            glyph_data[name] = (seg_width, draw)
 
 
 def generate_sparkline_feature_code(max_value=100):
@@ -171,8 +189,8 @@ def generate_sparkline_feature_code(max_value=100):
 
     Uses intermediate digits + combine strategy (same as bars):
     1. Ligature: {l: → spark_start
-    2. Detect whether a minus sign switches the expression to a signed scale
-    3. Propagation: digits and punctuation → intermediate chart glyphs
+    2. Propagate chart context and normalize padded digits and negative zero
+    3. Choose the signed scale if any negative values remain
     4. Combine unsigned values directly and signed values around the midpoint
     5. Close: } → spark_end
     6. Pair resolution: spark_pA spark_sep spark_pB → spark_A_to_B spark_sep spark_pB
@@ -180,119 +198,18 @@ def generate_sparkline_feature_code(max_value=100):
     lines = []
 
     # --- Glyph classes ---
-    spark_prop_ctx = ["spark_start", "spark_sep"] + [f"spark_d{i}" for i in range(10)]
-    lines.append(f"@spark_prop_ctx = [{' '.join(spark_prop_ctx)}];")
-
-    spark_signed_prop_ctx = (
-        ["spark_signed_start", "spark_signed_sep"]
-        + [f"spark_sd{i}" for i in range(10)]
-    )
-    lines.append(
-        f"@spark_signed_prop_ctx = [{' '.join(spark_signed_prop_ctx)}];"
-    )
-
-    spark_negative_prop_ctx = (
-        ["spark_negative"] + [f"spark_nd{i}" for i in range(10)]
-    )
-    lines.append(
-        f"@spark_negative_prop_ctx = [{' '.join(spark_negative_prop_ctx)}];"
-    )
-
+    positions = _positions(max_value)
     spark_close_ctx = (
         ["spark_start", "spark_sep", "spark_signed_start", "spark_signed_sep"]
-        + [f"spark_p{i}" for i in range(max_value + 1)]
+        + [f"spark_p{i}" for i in positions]
     )
     lines.append(f"@spark_close_ctx = [{' '.join(spark_close_ctx)}];")
 
-    spark_points = [f"spark_p{i}" for i in range(max_value + 1)]
+    spark_points = [f"spark_p{i}" for i in positions]
     lines.append(f"@spark_points = [{' '.join(spark_points)}];")
     lines.append("@spark_separators = [spark_sep spark_signed_sep];")
 
-    spark_digits = [f"uni003{d}" for d in range(10)]
-    lines.append(f"@spark_digits = [{' '.join(spark_digits)}];")
-    lines.append(f"@spark_signed_scan = [{' '.join(spark_digits)} uni002C];")
-    lines.append("")
-
-    # --- Lookup: opening ligature {l: → spark_start ---
-    lines.append("lookup spark_open {")
-    lines.append("  sub uni007B uni006C uni003A by spark_start;")
-    lines.append("} spark_open;")
-    lines.append("")
-
-    # --- Detect a minus anywhere in the expression ---
-    lines.append("lookup spark_detect_signed {")
-    for distance in range(MAX_SPARK_DATA_POINTS * 4 + 1):
-        scan = " ".join(["@spark_signed_scan"] * distance)
-        lookahead = f" {scan}" if scan else ""
-        lines.append(
-            f"  sub spark_start'{lookahead} uni002D by spark_signed_start;"
-        )
-    lines.append("} spark_detect_signed;")
-    lines.append("")
-
-    # --- Lookup: digit → intermediate ---
-    lines.append("lookup spark_to_intermediate {")
-    for d in range(10):
-        lines.append(f"  sub uni003{d} by spark_d{d};")
-    lines.append("} spark_to_intermediate;")
-    lines.append("")
-
-    # --- Lookup: comma → spark_sep ---
-    lines.append("lookup spark_comma {")
-    lines.append("  sub uni002C by spark_sep;")
-    lines.append("} spark_comma;")
-    lines.append("")
-
-    # --- Signed digit, sign, and comma substitutions ---
-    lines.append("lookup spark_to_signed_intermediate {")
-    for d in range(10):
-        lines.append(f"  sub uni003{d} by spark_sd{d};")
-    lines.append("} spark_to_signed_intermediate;")
-    lines.append("")
-
-    lines.append("lookup spark_to_negative_intermediate {")
-    for d in range(10):
-        lines.append(f"  sub uni003{d} by spark_nd{d};")
-    lines.append("} spark_to_negative_intermediate;")
-    lines.append("")
-
-    lines.append("lookup spark_minus {")
-    lines.append("  sub uni002D by spark_negative;")
-    lines.append("} spark_minus;")
-    lines.append("")
-
-    lines.append("lookup spark_signed_comma {")
-    lines.append("  sub uni002C by spark_signed_sep;")
-    lines.append("} spark_signed_comma;")
-    lines.append("")
-
-    # --- Lookup: propagation (calt chain) ---
-    lines.append("lookup spark_propagate {")
-    lines.append("  sub @spark_prop_ctx @spark_digits' lookup spark_to_intermediate;")
-    lines.append("  sub @spark_prop_ctx uni002C' lookup spark_comma;")
-    lines.append("} spark_propagate;")
-    lines.append("")
-
-    lines.append("lookup spark_signed_propagate {")
-    lines.append(
-        "  sub @spark_signed_prop_ctx @spark_digits' "
-        "lookup spark_to_signed_intermediate;"
-    )
-    lines.append(
-        "  sub @spark_signed_prop_ctx uni002D' lookup spark_minus;"
-    )
-    lines.append(
-        "  sub @spark_signed_prop_ctx uni002C' lookup spark_signed_comma;"
-    )
-    lines.append(
-        "  sub @spark_negative_prop_ctx @spark_digits' "
-        "lookup spark_to_negative_intermediate;"
-    )
-    lines.append(
-        "  sub @spark_negative_prop_ctx uni002C' lookup spark_signed_comma;"
-    )
-    lines.append("} spark_signed_propagate;")
-    lines.append("")
+    lines.append(number_lookups("spark", "uni006C", MAX_SPARK_DATA_POINTS))
 
     # --- Lookup: combine ligature (multi-digit → value) ---
     lines.append("lookup spark_combine_liga {")
@@ -314,7 +231,7 @@ def generate_sparkline_feature_code(max_value=100):
     lines.append("} spark_combine_single;")
     lines.append("")
 
-    # --- Combine signed values onto the existing 101 vertical positions ---
+    # --- Combine signed values onto the full set of signed positions ---
     lines.append("lookup spark_signed_combine_liga {")
     if max_value >= 100:
         positive_position = _signed_position(100, max_value)
@@ -372,16 +289,16 @@ def generate_sparkline_feature_code(max_value=100):
     lines.append("")
 
     # --- Pair resolution lookups ---
-    for b in range(max_value + 1):
-        lines.append(f"lookup spark_resolve_to_{b} {{")
-        for a in range(max_value + 1):
+    for b in positions:
+        lines.append(f"lookup spark_resolve_to_{b} useExtension {{")
+        for a in positions:
             lines.append(f"  sub spark_p{a} by spark_{a}_to_{b};")
         lines.append(f"}} spark_resolve_to_{b};")
         lines.append("")
 
     # --- Pair resolution chain ---
     lines.append("lookup spark_resolve_pairs {")
-    for b in range(max_value + 1):
+    for b in positions:
         lines.append(
             f"  sub @spark_points' lookup spark_resolve_to_{b} "
             f"@spark_separators spark_p{b};"

@@ -29,10 +29,40 @@ for (const chart of ['bar', 'bar-negative', 'spark', 'spark-negative', 'pie']) {
 }
 
 test('signed bars visibly cross the zero baseline', async ({ page }) => {
-  const positiveOnly = await page.locator('#bar').screenshot();
-  const signed = await page.locator('#bar-negative').screenshot();
+  // Read the actual DOM rendering, including CSS and the browser's font shaper.
+  const png = await page.locator('#bar-negative').screenshot({ scale: 'css' });
+  const bars = await page.evaluate(async data => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + data;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const { width, height } = canvas;
+    const { data: pixels } = ctx.getImageData(0, 0, width, height);
+    // Sample through each bar's centre, excluding the gaps and end padding.
+    return [0.15, 0.5, 0.85].map(fraction => {
+      const x = Math.floor(fraction * width);
+      const rows = [];
+      for (let y = 0; y < height; y++) {
+        if (pixels[4 * (y * width + x)] < 128) rows.push(y / height);
+      }
+      return rows;
+    });
+  }, png.toString('base64'));
 
-  expect(positiveOnly.equals(signed)).toBe(false);
+  const [negative, zero, positive] = bars;
+  expect(zero).toHaveLength(0);
+  expect(negative.length).toBeGreaterThan(25);
+  expect(positive.length).toBeGreaterThan(25);
+  // Image coordinates increase downwards. Both bars meet near the midpoint.
+  expect(negative[0]).toBeGreaterThan(0.4);
+  expect(negative.at(-1)).toBeGreaterThan(0.75);
+  expect(positive[0]).toBeLessThan(0.25);
+  expect(positive.at(-1)).toBeLessThan(0.6);
+  expect(Math.abs(negative[0] - positive.at(-1))).toBeLessThan(0.03);
 });
 
 test('width axis changes chart spacing', async ({ page }) => {

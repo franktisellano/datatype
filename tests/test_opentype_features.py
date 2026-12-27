@@ -162,6 +162,9 @@ let fontPaths = [
 ]
 
 let cases: [(String, [String])] = [
+    ("{b:-05,10}", ["bar_signed_start", "bar_signed_n5", "bar_signed_sep", "bar_signed_p10", "bar_end"]),
+    ("{l:-0,100}", ["spark_start", "spark_0_to_100", "spark_sep", "spark_p100", "spark_end"]),
+    ("{l:-1,0,-1}", ["spark_signed_start", "spark_49h_to_50", "spark_signed_sep", "spark_50_to_49h", "spark_signed_sep", "spark_p49h", "spark_end"]),
     ("{p:75}", ["pie_75"]),
     ("{p:0}", ["pie_0"]),
     ("{p:5}", ["pie_5"]),
@@ -225,3 +228,33 @@ if !failures.isEmpty {
         check=False,
     )
     assert result.returncode == 0, f"CoreText shaping failed:\n{result.stderr}\n{result.stdout}"
+
+
+@pytest.mark.parametrize("font_path", TEST_FONTS, ids=lambda p: p.name)
+@pytest.mark.parametrize("kind", ["b", "l"])
+def test_chart_numbers_are_normalized_before_scale_selection(font_path, kind):
+    for padded, plain in [
+        ("-05,10", "-5,10"),
+        ("005,-010,100", "5,-10,100"),
+        ("-0,100", "0,100"),
+        ("010,-000,001", "10,0,1"),
+        ("-00,050,-001", "0,50,-1"),
+    ]:
+        assert shape(font_path, f"{{{kind}:{padded}}}") == shape(
+            font_path, f"{{{kind}:{plain}}}"
+        )
+    # A minus in the last allowed position must still affect the first value.
+    text = "{" + kind + ":" + "100," * 19 + "-1}"
+    glyphs = shape(font_path, text)
+    assert glyphs[0] == ("bar_signed_start" if kind == "b" else "spark_signed_start")
+    assert glyphs[-2] == ("bar_signed_n1" if kind == "b" else "spark_p49h")
+
+
+@pytest.mark.parametrize("font_path", TEST_FONTS, ids=lambda p: p.name)
+def test_adjacent_signed_sparkline_values_remain_distinct(font_path):
+    for data, segments in [
+        ("-1,0,1", ["spark_49h_to_50", "spark_50_to_50h", "spark_p50h"]),
+        ("-1,0,-1", ["spark_49h_to_50", "spark_50_to_49h", "spark_p49h"]),
+        ("-100,-99,-98", ["spark_0_to_0h", "spark_0h_to_1", "spark_p1"]),
+    ]:
+        assert shape(font_path, "{l:" + data + "}")[1::2] == segments

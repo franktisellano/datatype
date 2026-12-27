@@ -100,6 +100,10 @@ See the [Integration Guide](https://franktisellano.github.io/datatype/integratio
 
 ## Syntax Reference
 
+Bar charts and sparklines accept one to three digits per value, with an
+optional minus sign. Leading zeros are ignored. For example, `-05` means
+`-5`, and `-0` behaves like `0` without changing the chart scale.
+
 ### Bar Charts
 
 ```
@@ -218,8 +222,8 @@ python dev/server.py
 
 - **Format**: OpenType variable font (TTF/WOFF2)
 - **Features**: Contextual Alternates (`calt`), Standard Ligatures (`liga`)
-- **Glyph count**: 10,850 (per master, 9 masters total)
-- **File size**: 4.0 MB (TTF) / 78 KB (WOFF2)
+- **Glyph count**: 41,397 (per master, 9 masters total)
+- **File size**: 3.3 MiB (TTF) / 251 KiB (WOFF2)
 - **Unicode coverage**: Google Fonts Latin Core
 
 ---

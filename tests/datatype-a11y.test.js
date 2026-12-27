@@ -45,6 +45,15 @@ test('signed bars and sparklines retain negative values in accessible labels', (
   );
 });
 
+test('padded values and negative zero have the same labels as plain integers', () => {
+  for (const type of ['b', 'l']) {
+    assert.equal(
+      formatChartLabel('{' + type + ':-05,-000,010}'),
+      formatChartLabel('{' + type + ':-5,0,10}')
+    );
+  }
+});
+
 test('formatChartLabel formats pie charts', () => {
   assert.equal(formatChartLabel('{p:65}'), 'Pie chart, value is 65%');
   assert.equal(formatChartLabel('{p:0}'), 'Pie chart, value is 0%');
@@ -83,6 +92,8 @@ test('formatChartLabel rejects invalid expressions with null', () => {
     '{p:101}',
     '{x:50}',
     '{b:-101,10}',
+    '{b:-0005,10}',
+    '{l:0000,1}',
     '{p:-1}',
     '{b:10,}',
     '{b:10,abc}',

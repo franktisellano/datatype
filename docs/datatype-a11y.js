@@ -7,7 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const CHART_PATTERN = /\{([blp]):(-?\d+(?:,-?\d+)*)\}/g;
+  const CHART_PATTERN = /\{([blp]):(-?\d{1,3}(?:,-?\d{1,3})*)\}/g;
   const SINGLE_CHART_PATTERN = new RegExp('^\\s*' + CHART_PATTERN.source + '\\s*$');
 
   function parseChartExpression(expression) {

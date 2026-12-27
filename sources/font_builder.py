@@ -58,7 +58,7 @@ def build_font(glyph_data, feature_code, style=REGULAR_STYLE, family_name=FAMILY
     # Draw glyphs
     glyph_table = {}
     for name in glyph_names:
-        pen = TTGlyphPen(None)
+        pen = TTGlyphPen(glyph_table)
         width, draw_func = glyph_data[name]
         if draw_func is not None:
             draw_func(pen)

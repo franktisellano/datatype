@@ -1,5 +1,6 @@
 """Bar chart glyph drawing and OpenType feature generation."""
 
+from sources.glyphs.chart_numbers import number_lookups
 from sources.config import (
     CHART_HEIGHT, CHART_BASELINE, MAX_BAR_DATA_POINTS,
     FontParams,
@@ -108,8 +109,8 @@ def generate_bar_feature_code(max_value=100):
 
     Uses intermediate digits + combine strategy:
     1. Ligature: {b: → bar_start
-    2. Detect whether a minus sign switches the expression to a signed scale
-    3. Propagation: digits and punctuation → intermediate chart glyphs
+    2. Propagate chart context and normalize padded digits and negative zero
+    3. Choose the signed scale if any negative values remain
     4. Combine intermediates into unsigned or signed bar glyphs
     5. Close: } → bar_end
 
@@ -119,18 +120,6 @@ def generate_bar_feature_code(max_value=100):
     lines = []
 
     # --- Glyph classes ---
-    bar_prop_ctx = ["bar_start", "bar_sep"] + [f"bar_d{i}" for i in range(10)]
-    lines.append(f"@bar_prop_ctx = [{' '.join(bar_prop_ctx)}];")
-
-    bar_signed_prop_ctx = (
-        ["bar_signed_start", "bar_signed_sep"]
-        + [f"bar_sd{i}" for i in range(10)]
-    )
-    lines.append(f"@bar_signed_prop_ctx = [{' '.join(bar_signed_prop_ctx)}];")
-
-    bar_negative_prop_ctx = ["bar_negative"] + [f"bar_nd{i}" for i in range(10)]
-    lines.append(f"@bar_negative_prop_ctx = [{' '.join(bar_negative_prop_ctx)}];")
-
     bar_close_ctx = (
         ["bar_start", "bar_sep", "bar_signed_start", "bar_signed_sep"]
         + [f"bar_h{i}" for i in range(max_value + 1)]
@@ -139,92 +128,7 @@ def generate_bar_feature_code(max_value=100):
     )
     lines.append(f"@bar_close_ctx = [{' '.join(bar_close_ctx)}];")
 
-    bar_digits = [f"uni003{d}" for d in range(10)]
-    lines.append(f"@bar_digits = [{' '.join(bar_digits)}];")
-    lines.append(f"@bar_signed_scan = [{' '.join(bar_digits)} uni002C];")
-    lines.append("")
-
-    # --- Lookup: opening ligature {b: → bar_start ---
-    lines.append("lookup bar_open {")
-    lines.append("  sub uni007B uni0062 uni003A by bar_start;")
-    lines.append("} bar_open;")
-    lines.append("")
-
-    # --- Detect a minus anywhere in the expression ---
-    # The longest valid prefix is twenty three-digit values plus separators.
-    lines.append("lookup bar_detect_signed {")
-    for distance in range(MAX_BAR_DATA_POINTS * 4 + 1):
-        scan = " ".join(["@bar_signed_scan"] * distance)
-        lookahead = f" {scan}" if scan else ""
-        lines.append(
-            f"  sub bar_start'{lookahead} uni002D by bar_signed_start;"
-        )
-    lines.append("} bar_detect_signed;")
-    lines.append("")
-
-    # --- Lookup: digit → intermediate ---
-    lines.append("lookup bar_to_intermediate {")
-    for d in range(10):
-        lines.append(f"  sub uni003{d} by bar_d{d};")
-    lines.append("} bar_to_intermediate;")
-    lines.append("")
-
-    # --- Lookup: comma → bar_sep ---
-    lines.append("lookup bar_comma {")
-    lines.append("  sub uni002C by bar_sep;")
-    lines.append("} bar_comma;")
-    lines.append("")
-
-    # --- Signed digit, sign, and comma substitutions ---
-    lines.append("lookup bar_to_signed_intermediate {")
-    for d in range(10):
-        lines.append(f"  sub uni003{d} by bar_sd{d};")
-    lines.append("} bar_to_signed_intermediate;")
-    lines.append("")
-
-    lines.append("lookup bar_to_negative_intermediate {")
-    for d in range(10):
-        lines.append(f"  sub uni003{d} by bar_nd{d};")
-    lines.append("} bar_to_negative_intermediate;")
-    lines.append("")
-
-    lines.append("lookup bar_minus {")
-    lines.append("  sub uni002D by bar_negative;")
-    lines.append("} bar_minus;")
-    lines.append("")
-
-    lines.append("lookup bar_signed_comma {")
-    lines.append("  sub uni002C by bar_signed_sep;")
-    lines.append("} bar_signed_comma;")
-    lines.append("")
-
-    # --- Lookup: propagation (calt chain) ---
-    lines.append("lookup bar_propagate {")
-    lines.append("  sub @bar_prop_ctx @bar_digits' lookup bar_to_intermediate;")
-    lines.append("  sub @bar_prop_ctx uni002C' lookup bar_comma;")
-    lines.append("} bar_propagate;")
-    lines.append("")
-
-    lines.append("lookup bar_signed_propagate {")
-    lines.append(
-        "  sub @bar_signed_prop_ctx @bar_digits' "
-        "lookup bar_to_signed_intermediate;"
-    )
-    lines.append(
-        "  sub @bar_signed_prop_ctx uni002D' lookup bar_minus;"
-    )
-    lines.append(
-        "  sub @bar_signed_prop_ctx uni002C' lookup bar_signed_comma;"
-    )
-    lines.append(
-        "  sub @bar_negative_prop_ctx @bar_digits' "
-        "lookup bar_to_negative_intermediate;"
-    )
-    lines.append(
-        "  sub @bar_negative_prop_ctx uni002C' lookup bar_signed_comma;"
-    )
-    lines.append("} bar_signed_propagate;")
-    lines.append("")
+    lines.append(number_lookups("bar", "uni0062", MAX_BAR_DATA_POINTS))
 
     # --- Lookup: combine ligature (multi-digit → value) ---
     lines.append("lookup bar_combine_liga {")

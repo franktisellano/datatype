@@ -69,8 +69,10 @@ feature liga {{
 
 feature calt {{
     lookup bar_open;
-    lookup bar_detect_signed;
     lookup bar_propagate;
+    lookup bar_normalize;
+    lookup bar_zero;
+    lookup bar_detect_signed;
     lookup bar_signed_propagate;
     lookup bar_combine_liga;
     lookup bar_combine_single;
@@ -78,8 +80,10 @@ feature calt {{
     lookup bar_signed_combine_single;
     lookup bar_close;
     lookup spark_open;
-    lookup spark_detect_signed;
     lookup spark_propagate;
+    lookup spark_normalize;
+    lookup spark_zero;
+    lookup spark_detect_signed;
     lookup spark_signed_propagate;
     lookup spark_combine_liga;
     lookup spark_combine_single;

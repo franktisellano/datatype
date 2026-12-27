@@ -58,7 +58,7 @@ def test_variable_axes_match_public_contract(font):
 def test_font_version_and_latin_core_coverage(font):
     assert font["head"].fontRevision == pytest.approx(float(FONT_VERSION), abs=0.001)
     assert len(font.getBestCmap()) == 319
-    assert font["maxp"].numGlyphs == 11_097
+    assert font["maxp"].numGlyphs == 41_397
 
 
 def test_mixed_width_metadata_is_not_monospaced(font):
@@ -92,3 +92,23 @@ def test_signed_sparkline_values_resolve_to_connected_segments(font):
         "spark_p100",
         "spark_end",
     ]
+
+
+def test_signed_sparkline_geometry_is_symmetric_and_strictly_increasing(font):
+    # Exercise the compiled substitutions, not just the position helper.
+    hb_font = hb.Font(hb.Face(FONT_PATH.read_bytes()))
+    heights = []
+    for value in range(-100, 101):
+        buffer = hb.Buffer()
+        buffer.add_str(f"{{l:-100,{value}}}")
+        buffer.guess_segment_properties()
+        hb.shape(hb_font, buffer)
+        segment, endpoint = [
+            font["glyf"][font.getGlyphName(info.codepoint)]
+            for info in buffer.glyph_infos[1::2]
+        ]
+        assert segment.yMax == endpoint.yMax
+        heights.append((endpoint.yMin + endpoint.yMax) / 2)
+
+    assert all(a < b for a, b in zip(heights, heights[1:]))
+    assert all(a + b == 2 * heights[100] for a, b in zip(heights, reversed(heights)))
