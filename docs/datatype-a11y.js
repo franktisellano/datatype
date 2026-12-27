@@ -7,7 +7,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const CHART_PATTERN = /\{([blp]):(-?\d{1,3}(?:,-?\d{1,3})*)\}/g;
+  // Allow the first value plus up to 19 more. Only bars and lines accept padding.
+  const CHART_PATTERN = /\{(?!p:0\d)([blp]):(-?\d{1,3}(?:,-?\d{1,3}){0,19})\}/g;
   const SINGLE_CHART_PATTERN = new RegExp('^\\s*' + CHART_PATTERN.source + '\\s*$');
 
   function parseChartExpression(expression) {

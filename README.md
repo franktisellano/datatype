@@ -134,7 +134,7 @@ optional minus sign. Leading zeros are ignored. For example, `-05` means
 {p:value}
 ```
 
-- **Value**: 0–100 (percentage)
+- **Value**: 0–100 (percentage without leading zeros)
 - **Single value** showing percentage filled
 - **Example**: `{p:62}`
 
