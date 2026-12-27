@@ -223,26 +223,30 @@ module.exports = function(eleventyConfig) {
   <section>
   <h2>Chart syntax reference</h2>
 
+  <p>Bar charts and sparklines accept one to three digits per value, with an optional minus sign. Leading zeros are ignored. <code>-05</code> means <code>-5</code>, and <code>-0</code> behaves like <code>0</code> without changing the scale.</p>
+
   <h3>Bar charts</h3>
   <pre><code>{b:value,value,value,...}</code></pre>
   <ul>
-    <li>Values: 0–100</li>
+    <li>Values: -100–100</li>
     <li>Up to 20 bars</li>
-    <li>Example: <code>{b:15,45,80,30,60,90}</code></li>
+    <li>Example: <code>{b:-60,-20,0,45,100}</code></li>
+    <li>A negative value switches the expression to a centred signed scale</li>
   </ul>
 
   <h3>Sparklines</h3>
   <pre><code>{l:value,value,value,...}</code></pre>
   <ul>
-    <li>Values: 0–100</li>
+    <li>Values: -100–100</li>
     <li>Up to 20 points</li>
-    <li>Example: <code>{l:10,40,25,70,50,90}</code></li>
+    <li>Example: <code>{l:-80,-25,30,-10,75}</code></li>
+    <li>A negative value places zero at the vertical midpoint</li>
   </ul>
 
   <h3>Pie charts</h3>
   <pre><code>{p:value}</code></pre>
   <ul>
-    <li>Value: 0–100 (percentage)</li>
+    <li>Value: 0–100 (percentage without leading zeros)</li>
     <li>Single value only</li>
     <li>Example: <code>{p:75}</code></li>
   </ul>
@@ -324,7 +328,7 @@ font-variant-ligatures: common-ligatures contextual;</code></pre>
 
   <h3>1. Pattern Matching</h3>
   <p>Match chart syntax with this regex:</p>
-  <pre><code>/\{[blp]:\d+(?:,\d+)*\}/g</code></pre>
+  <pre><code>/\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|p:(?:100|[1-9]?\d))\}/g</code></pre>
 
   <h3>2. Wrapping in HTML</h3>
   <p>Wrap matches in a span with the font applied, plus <code>role="img"</code> and an <code>aria-label</code>:</p>
@@ -334,7 +338,7 @@ font-variant-ligatures: common-ligatures contextual;</code></pre>
   <pre><code>const { renderAccessibleChart } = require('./datatype-a11y.js'); // or window.DatatypeA11y
 
 function renderDatatype(text) {
-  const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
+  const pattern = /\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|p:(?:100|[1-9]?\d))\}/g;
   return text.replace(pattern, match =&gt; renderAccessibleChart(match, 'datatype'));
 }
 
@@ -347,7 +351,7 @@ document.getElementById('output').innerHTML = output;</code></pre>
   <pre><code>const { renderAccessibleChart } = require('./datatype-a11y.js');
 
 function datatypePlugin(md) {
-  const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
+  const pattern = /\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|p:(?:100|[1-9]?\d))\}/g;
 
   md.core.ruler.push('datatype', state =&gt; {
     for (const token of state.tokens) {
@@ -374,7 +378,7 @@ md.use(datatypePlugin);</code></pre>
   <pre><code>import { formatChartLabel } from './datatype-a11y.js';
 
 function Chart({ children }) {
-  const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
+  const pattern = /\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|p:(?:100|[1-9]?\d))\}/g;
 
   const parts = children.split(pattern);
   const matches = children.match(pattern) || [];

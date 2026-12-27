@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
+  CHART_PATTERN,
   formatChartLabel,
   describeChartText,
   enhanceChartElement,
@@ -37,6 +38,23 @@ test('formatChartLabel formats sparklines', () => {
   );
 });
 
+test('signed bars and sparklines retain negative values in accessible labels', () => {
+  assert.equal(
+    describeChartText('{b:-100,0,100} {l:10,-5}'),
+    'Bar chart, 3 columns, values from left to right: -100, 0, 100; ' +
+      'Sparkline, 2 points, values from left to right: 10, -5'
+  );
+});
+
+test('padded values and negative zero have the same labels as plain integers', () => {
+  for (const type of ['b', 'l']) {
+    assert.equal(
+      formatChartLabel('{' + type + ':-05,-000,010}'),
+      formatChartLabel('{' + type + ':-5,0,10}')
+    );
+  }
+});
+
 test('formatChartLabel formats pie charts', () => {
   assert.equal(formatChartLabel('{p:65}'), 'Pie chart, value is 65%');
   assert.equal(formatChartLabel('{p:0}'), 'Pie chart, value is 0%');
@@ -63,6 +81,31 @@ test('formatChartLabel supports title and unit options and whitespace trimming',
   assert.equal(formatChartLabel('  {p:65}  '), 'Pie chart, value is 65%');
 });
 
+test('bars and sparklines accept 20 values and reject a 21st value', () => {
+  for (const type of ['b', 'l']) {
+    const valid = '{' + type + ':' + '100,'.repeat(19) + '-1}';
+    const invalid = '{' + type + ':' + '100,'.repeat(20) + '-1}';
+    assert.match(formatChartLabel(valid), /20 (columns|points), .*100, -1$/);
+    assert.equal(formatChartLabel(invalid), null);
+    assert.equal(renderAccessibleChart(invalid), invalid);
+    assert.deepEqual((invalid + ' ' + valid).match(CHART_PATTERN), [valid]);
+    assert.equal(describeChartText(invalid + ' ' + valid), formatChartLabel(valid));
+  }
+});
+
+test('pie charts require an unpadded percentage, including zero', () => {
+  for (const value of ['00', '05', '000', '005', '050']) {
+    const expression = '{p:' + value + '}';
+    assert.equal(formatChartLabel(expression), null);
+    assert.equal(expression.match(CHART_PATTERN), null);
+    assert.equal(renderAccessibleChart(expression), expression);
+    assert.equal(enhanceChartElement(createMockElement(expression)), null);
+  }
+  for (let value = 0; value <= 100; value++) {
+    assert.equal(formatChartLabel('{p:' + value + '}'), 'Pie chart, value is ' + value + '%');
+  }
+});
+
 test('formatChartLabel rejects invalid expressions with null', () => {
   const invalid = [
     '',
@@ -74,7 +117,10 @@ test('formatChartLabel rejects invalid expressions with null', () => {
     '{b:101}',
     '{p:101}',
     '{x:50}',
-    '{b:-5,10}',
+    '{b:-101,10}',
+    '{b:-0005,10}',
+    '{l:0000,1}',
+    '{p:-1}',
     '{b:10,}',
     '{b:10,abc}',
     '{b:10',

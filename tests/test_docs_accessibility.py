@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CHART_REGEX = re.compile(r"\{[blp]:\d+(?:,\d+)*\}")
+CHART_REGEX = re.compile(r"\{(?:[bl]:-?\d+(?:,-?\d+)*|p:\d+)\}")
 SKIP_CONTAINER_TAGS = {"code", "pre", "script", "style"}
 
 

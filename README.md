@@ -10,8 +10,8 @@ Datatype uses OpenType ligature substitution to transform simple text expression
 
 ## Features
 
-- **Bar charts**: `{b:1,3,7,9,4,2}` — up to 20 values
-- **Sparklines**: `{l:2,5,3,8,1,6,4}` — up to 20 points
+- **Bar charts**: `{b:-30,20,70,-10}` — up to 20 values
+- **Sparklines**: `{l:-40,20,-10,80}` — up to 20 points
 - **Pie charts**: `{p:75}` — single percentage
 
 **Variable font axes:**
@@ -100,15 +100,21 @@ See the [Integration Guide](https://franktisellano.github.io/datatype/integratio
 
 ## Syntax Reference
 
+Bar charts and sparklines accept one to three digits per value, with an
+optional minus sign. Leading zeros are ignored. For example, `-05` means
+`-5`, and `-0` behaves like `0` without changing the chart scale.
+
 ### Bar Charts
 
 ```
 {b:value,value,value,...}
 ```
 
-- **Values**: 0–100
+- **Values**: -100–100
 - **Count**: Up to 20 bars
-- **Example**: `{b:15,45,80,30,60,90,20}`
+- **Example**: `{b:-60,-20,0,45,100}`
+- If any value is negative, the chart uses a centred signed scale. Existing
+  positive-only charts retain their original 0–100 scale.
 
 ### Sparklines
 
@@ -116,9 +122,11 @@ See the [Integration Guide](https://franktisellano.github.io/datatype/integratio
 {l:value,value,value,...}
 ```
 
-- **Values**: 0–100
+- **Values**: -100–100
 - **Count**: Up to 20 points
-- **Example**: `{l:10,40,25,70,50,90,35,60}`
+- **Example**: `{l:-80,-25,30,-10,75}`
+- If any value is negative, zero moves to the vertical midpoint. Existing
+  positive-only sparklines retain their original 0–100 scale.
 
 ### Pie Charts
 
@@ -126,7 +134,7 @@ See the [Integration Guide](https://franktisellano.github.io/datatype/integratio
 {p:value}
 ```
 
-- **Value**: 0–100 (percentage)
+- **Value**: 0–100 (percentage without leading zeros)
 - **Single value** showing percentage filled
 - **Example**: `{p:62}`
 
@@ -214,8 +222,8 @@ python dev/server.py
 
 - **Format**: OpenType variable font (TTF/WOFF2)
 - **Features**: Contextual Alternates (`calt`), Standard Ligatures (`liga`)
-- **Glyph count**: 10,850 (per master, 9 masters total)
-- **File size**: 4.0 MB (TTF) / 78 KB (WOFF2)
+- **Glyph count**: 41,397 (per master, 9 masters total)
+- **File size**: 3.3 MiB (TTF) / 251 KiB (WOFF2)
 - **Unicode coverage**: Google Fonts Latin Core
 
 ---
