@@ -43,8 +43,14 @@ Datatype uses OpenType ligature substitution to transform simple text expression
   </style>
 </head>
 <body>
-  <p class="chart">
-    Sales this quarter {l:20,45,60,55,80,95} are up significantly.
+  <p>
+    Sales this quarter
+    <span
+      class="chart"
+      role="img"
+      aria-label="Sparkline, 6 points, values from left to right: 20, 45, 60, 55, 80, 95"
+    >{l:20,45,60,55,80,95}</span>
+    are up significantly.
   </p>
 </body>
 </html>
@@ -61,6 +67,34 @@ Datatype uses OpenType ligature substitution to transform simple text expression
 
 **Note:** Enable ligatures/contextual alternates in your application:
 - Adobe apps: Character panel → OpenType → Ligatures
+
+---
+
+## Accessibility
+
+Because Datatype renders charts as OpenType ligatures over raw text (e.g. `{b:30,70,50,90}`), screen readers will read the raw syntax unless you provide an accessible alternative. Wrap each chart expression with `role="img"` and a descriptive `aria-label`:
+
+```html
+<span
+  class="chart"
+  role="img"
+  aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 50, 90"
+>{b:30,70,50,90}</span>
+```
+
+An optional zero-dependency JavaScript helper (`docs/datatype-a11y.js`) is included if you want to generate labels or annotate `.chart` elements automatically:
+
+```js
+const { formatChartLabel, enhanceCharts, renderAccessibleChart } = require('./docs/datatype-a11y.js');
+
+formatChartLabel('{b:30,70,50,90}');
+// "Bar chart, 4 columns, values from left to right: 30, 70, 50, 90"
+
+formatChartLabel('{p:65}');
+// "Pie chart, value is 65%"
+```
+
+See the [Integration Guide](https://franktisellano.github.io/datatype/integrations.html#accessibility) for browser and framework examples.
 
 ---
 

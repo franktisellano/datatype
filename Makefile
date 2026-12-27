@@ -1,4 +1,4 @@
-.PHONY: build dev clean install test test-unit test-browser install-browser
+.PHONY: build dev clean install test test-unit test-a11y test-browser install-browser
 
 install:
 	pip install -r requirements.txt
@@ -9,10 +9,13 @@ build:
 dev:
 	nohup python dev/server.py &
 
-test: test-unit test-browser
+test: test-unit test-a11y test-browser
 
 test-unit:
 	python -m pytest
+
+test-a11y:
+	node --test tests/datatype-a11y.test.js
 
 test-browser:
 	npm run test:browser

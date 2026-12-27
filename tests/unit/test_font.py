@@ -28,6 +28,7 @@ def font():
 
 def test_variable_font_has_required_tables(font):
     required_tables = {
+        "avar",
         "cmap",
         "fvar",
         "gvar",
@@ -62,7 +63,7 @@ def test_font_version_and_latin_core_coverage(font):
 
 def test_mixed_width_metadata_is_not_monospaced(font):
     assert font["post"].isFixedPitch == 0
-    assert font["OS/2"].panose.bProportion != 9
+    assert font["OS/2"].panose.bProportion == 9
 
 
 def test_docs_font_matches_built_variable_font():

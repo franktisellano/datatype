@@ -1,7 +1,7 @@
 name: "Datatype"
 designer: "Frank Tisellano"
 license: "OFL"
-category: "SANS_SERIF"
+category: "MONOSPACE"
 date_added: "2026-02-15"
 
 fonts {
@@ -15,6 +15,7 @@ fonts {
 }
 
 subsets: "latin"
+subsets: "latin-ext"
 subsets: "menu"
 
 axes {
@@ -54,4 +55,4 @@ source {
 }
 
 stroke: "SANS_SERIF"
-classifications: "SYMBOLS"
+classifications: "MONOSPACE"

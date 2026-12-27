@@ -1,7 +1,7 @@
 name: "Datatype"
 designer: "Frank Tisellano"
 license: "OFL"
-category: "SANS_SERIF"
+category: "MONOSPACE"
 date_added: "2026-02-15"
 
 fonts {
@@ -15,6 +15,7 @@ fonts {
 }
 
 subsets: "latin"
+subsets: "latin-ext"
 subsets: "menu"
 
 axes {
@@ -41,7 +42,7 @@ registry_default_overrides {
 
 source {
   repository_url: "https://github.com/franktisellano/datatype"
-  commit: "5fb35be99482fd663b728f267ea610fe45be7395"
+  commit: "2d8e8817846471ccce1802c21d3027d9dfacbb61"
   files {
     source_file: "fonts/variable/Datatype[wdth,wght].ttf"
     dest_file: "Datatype[wdth,wght].ttf"
@@ -54,4 +55,4 @@ source {
 }
 
 stroke: "SANS_SERIF"
-classifications: "SYMBOLS"
+classifications: "MONOSPACE"
