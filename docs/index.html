@@ -250,7 +250,8 @@
     font-size: 1.75rem;
     line-height: 2.2;
     padding: 1.5rem;
-    font-stretch: var(--axes-wdth);
+    /* Map the 0–100 slider to the font’s 50–150 width axis. */
+    font-stretch: calc(50% + var(--axes-wdth));
     font-weight: var(--axes-wght);
     text-align: center;
     overflow-x: auto;
@@ -502,7 +503,7 @@
 <div class="hero">
   <h1>Datatype</h1>
   <p class="tagline">A variable font that turns text into charts.</p>
-  <div class="demo" role="img" aria-label="Sample bar charts, sparklines, and pie charts rendered with the Datatype font">{b:20,55,40,80,65}&nbsp;&nbsp;&nbsp;{l:10,40,25,70,50,90}&nbsp;&nbsp;&nbsp;{p:73}&nbsp;&nbsp;&nbsp;{b:85,30,60,10,45}&nbsp;&nbsp;&nbsp;{l:50,20,80,35,65,10}&nbsp;&nbsp;&nbsp;{p:41}</div>
+  <div class="demo" role="img" aria-label="Sample bar charts, sparklines, pie charts, and progress bars rendered with the Datatype font">{b:20,55,40,80,65}&nbsp;&nbsp;&nbsp;{l:10,40,25,70,50,90}&nbsp;&nbsp;&nbsp;{p:73}&nbsp;&nbsp;&nbsp;{h:65}&nbsp;&nbsp;&nbsp;{b:85,30,60,10,45}&nbsp;&nbsp;&nbsp;{l:50,20,80,35,65,10}&nbsp;&nbsp;&nbsp;{p:41}&nbsp;&nbsp;&nbsp;{h:38}</div>
 </div>
 
 <!-- CTA bar -->
@@ -537,6 +538,11 @@
         <div class="rendered" role="img" aria-label="Pie chart, value is 65%">{p:65}</div>
         <code>{p:65}</code>
         <div class="type-label">Pie chart</div>
+      </div>
+      <div class="syntax-card">
+        <div class="rendered" role="img" aria-label="Progress bar, 65%">{h:65}</div>
+        <code>{h:65}</code>
+        <div class="type-label">Progress bar</div>
       </div>
     </div>
   </div>
@@ -584,8 +590,8 @@
         </div>
       </div>
     </div>
-    <div class="axes-demo" id="axesDemo" role="img" aria-label="Bar chart, 7 columns, values from left to right: 15, 45, 80, 30, 60, 90, 20; Sparkline, 8 points, values from left to right: 5, 35, 20, 70, 45, 85, 30, 60; Pie chart, value is 52%" style="--axes-wdth: 50%; --axes-wght: 400; font-size: 48px;">
-      {b:15,45,80,30,60,90,20} &nbsp; {l:5,35,20,70,45,85,30,60} &nbsp; {p:52}
+    <div class="axes-demo" id="axesDemo" role="img" aria-label="Bar chart, 7 columns, values from left to right: 15, 45, 80, 30, 60, 90, 20; Sparkline, 8 points, values from left to right: 5, 35, 20, 70, 45, 85, 30, 60; Pie chart, value is 52%; Progress bar, 65%" style="--axes-wdth: 50%; --axes-wght: 400; font-size: 48px;">
+      {b:15,45,80,30,60,90,20} &nbsp; {l:5,35,20,70,45,85,30,60} &nbsp; {p:52} &nbsp; {h:65}
     </div>
   </div>
 </section>
@@ -595,32 +601,13 @@
   <div class="container">
     <h2>Datatype at different sizes</h2>
     <p>The same expressions rendered from 14px to 64px.</p>
-    <div id="sizeComparison">
+    <div id="sizeComparison"></div>
+    <template id="sizeRow">
       <div class="size-row">
-        <span class="sz">14px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:14px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sz"></span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
       </div>
-      <div class="size-row">
-        <span class="sz">18px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:18px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">24px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:24px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">36px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:36px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">48px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:48px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">64px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:64px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-    </div>
+    </template>
   </div>
 </section>
 
@@ -714,6 +701,8 @@
 <span class="sel">@font-face</span> {
   <span class="prop">font-family</span>: <span class="val">'Datatype'</span>;
   <span class="prop">src</span>: <span class="val">url('Datatype.woff2') format('woff2')</span>;
+  <span class="prop">font-weight</span>: <span class="val">100 900</span>;
+  <span class="prop">font-stretch</span>: <span class="val">50% 150%</span>;
   <span class="prop">font-display</span>: <span class="val">swap</span>;
 }
 
@@ -721,7 +710,7 @@
 <span class="sel">.chart</span> {
   <span class="prop">font-family</span>: <span class="val">'Datatype', sans-serif</span>;
   <span class="comment">/* Optional: adjust axes */</span>
-  <span class="prop">font-variation-settings</span>: <span class="val">'wdth' 15</span>;
+  <span class="prop">font-stretch</span>: <span class="val">75%</span>;
   <span class="prop">font-weight</span>: <span class="val">400</span>;
 }</div>
 
@@ -762,6 +751,16 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
         <div class="rendered" role="img" aria-label="Pie chart, value is 62%">{p:62}</div>
         <code>{p:62}</code>
         <div class="ref-details">62% filled</div>
+      </div>
+    </div>
+
+    <div class="syntax-ref">
+      <h3>Progress bars <code>{h:value}</code></h3>
+      <p>A single value, 0&ndash;100, filling an outlined horizontal track.</p>
+      <div class="ref-example">
+        <div class="rendered" role="img" aria-label="Progress bar, 65%">{h:65}</div>
+        <code>{h:65}</code>
+        <div class="ref-details">65% filled</div>
       </div>
     </div>
   </div>
@@ -832,6 +831,15 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
     hero.style.paddingTop = topInset + 'px';
     hero.style.paddingLeft = sideInset + 'px';
     hero.style.paddingRight = sideInset + 'px';
+  }
+
+  const comparison = document.getElementById('sizeComparison');
+  const sizeRow = document.getElementById('sizeRow');
+  for (const size of [14, 18, 24, 36, 48, 64]) {
+    const row = sizeRow.content.cloneNode(true);
+    row.querySelector('.sz').textContent = `${size}px`;
+    row.querySelector('.sample').style.fontSize = `${size}px`;
+    comparison.append(row);
   }
 
   // Wait for Datatype font, then reveal page
@@ -908,5 +916,6 @@ fetch('https://api.github.com/repos/franktisellano/datatype')
     })
   .catch(error => console.error('Error fetching GitHub stars:', error));
 </script>
+<script src="dev-reload.js"></script>
 </body>
 </html>

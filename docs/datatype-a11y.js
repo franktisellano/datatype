@@ -7,8 +7,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const CHART_PATTERN = /\{([blp]):(\d+(?:,\d+)*)\}/g;
-  const SINGLE_CHART_PATTERN = /^\s*\{([blp]):(\d+(?:,\d+)*)\}\s*$/;
+  const CHART_PATTERN = /\{([blph]):(\d+(?:,\d+)*)\}/g;
+  const SINGLE_CHART_PATTERN = /^\s*\{([blph]):(\d+(?:,\d+)*)\}\s*$/;
 
   function parseChartExpression(expression) {
     if (typeof expression !== 'string') {
@@ -31,7 +31,7 @@
       values.push(value);
     }
 
-    if (type === 'p' && values.length !== 1) {
+    if ((type === 'p' || type === 'h') && values.length !== 1) {
       return null;
     }
 
@@ -56,10 +56,12 @@
     const opts = options || {};
     const title = typeof opts.title === 'string' ? opts.title.trim() : '';
     const hasCustomUnit = opts.unit !== undefined && opts.unit !== null;
-    const unit = hasCustomUnit ? String(opts.unit) : (parsed.type === 'p' ? '%' : '');
+    const unit = hasCustomUnit ? String(opts.unit) : (parsed.type === 'p' || parsed.type === 'h' ? '%' : '');
 
     let body;
-    if (parsed.type === 'p') {
+    if (parsed.type === 'h') {
+      body = 'Progress bar, ' + parsed.values[0] + unit;
+    } else if (parsed.type === 'p') {
       body = 'Pie chart, value is ' + parsed.values[0] + unit;
     } else if (parsed.type === 'b') {
       if (parsed.values.length === 1) {

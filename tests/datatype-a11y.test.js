@@ -162,3 +162,11 @@ test('renderAccessibleChart renders accessible span HTML and escapes special cha
     '&lt;script&gt;alert(1)&lt;/script&gt;'
   );
 });
+
+test('progress bars describe a single percentage', () => {
+  assert.equal(describeChartText('Done {h:65}'), 'Progress bar, 65%');
+  assert.equal(formatChartLabel('{h:0}'), 'Progress bar, 0%');
+  assert.equal(formatChartLabel('{h:100}'), 'Progress bar, 100%');
+  assert.equal(formatChartLabel('{h:1,2}'), null);
+  assert.equal(formatChartLabel('{h:101}'), null);
+});
