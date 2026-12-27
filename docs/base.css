@@ -5,7 +5,7 @@
   font-family: 'Datatype';
   src: url('Datatype.woff2') format('woff2');
   font-weight: 100 900;      /* wght axis range */
-  font-stretch: 0% 100%;     /* wdth axis range */
+  font-stretch: 50% 150%;     /* wdth axis range */
   font-display: swap;
 }
 

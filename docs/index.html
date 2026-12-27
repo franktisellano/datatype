@@ -250,7 +250,8 @@
     font-size: 1.75rem;
     line-height: 2.2;
     padding: 1.5rem;
-    font-stretch: var(--axes-wdth);
+    /* Map the 0–100 slider to the font’s 50–150 width axis. */
+    font-stretch: calc(50% + var(--axes-wdth));
     font-weight: var(--axes-wght);
     text-align: center;
     overflow-x: auto;
@@ -600,32 +601,13 @@
   <div class="container">
     <h2>Datatype at different sizes</h2>
     <p>The same expressions rendered from 14px to 64px.</p>
-    <div id="sizeComparison">
+    <div id="sizeComparison"></div>
+    <template id="sizeRow">
       <div class="size-row">
-        <span class="sz">14px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%" style="font-size:14px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
+        <span class="sz"></span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
       </div>
-      <div class="size-row">
-        <span class="sz">18px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%" style="font-size:18px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">24px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%" style="font-size:24px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">36px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%" style="font-size:36px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">48px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%" style="font-size:48px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">64px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%; Progress bar, 65%" style="font-size:64px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65} &nbsp; {h:65}</span>
-      </div>
-    </div>
+    </template>
   </div>
 </section>
 
@@ -719,6 +701,8 @@
 <span class="sel">@font-face</span> {
   <span class="prop">font-family</span>: <span class="val">'Datatype'</span>;
   <span class="prop">src</span>: <span class="val">url('Datatype.woff2') format('woff2')</span>;
+  <span class="prop">font-weight</span>: <span class="val">100 900</span>;
+  <span class="prop">font-stretch</span>: <span class="val">50% 150%</span>;
   <span class="prop">font-display</span>: <span class="val">swap</span>;
 }
 
@@ -726,7 +710,7 @@
 <span class="sel">.chart</span> {
   <span class="prop">font-family</span>: <span class="val">'Datatype', sans-serif</span>;
   <span class="comment">/* Optional: adjust axes */</span>
-  <span class="prop">font-variation-settings</span>: <span class="val">'wdth' 15</span>;
+  <span class="prop">font-stretch</span>: <span class="val">75%</span>;
   <span class="prop">font-weight</span>: <span class="val">400</span>;
 }</div>
 
@@ -847,6 +831,15 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
     hero.style.paddingTop = topInset + 'px';
     hero.style.paddingLeft = sideInset + 'px';
     hero.style.paddingRight = sideInset + 'px';
+  }
+
+  const comparison = document.getElementById('sizeComparison');
+  const sizeRow = document.getElementById('sizeRow');
+  for (const size of [14, 18, 24, 36, 48, 64]) {
+    const row = sizeRow.content.cloneNode(true);
+    row.querySelector('.sz').textContent = `${size}px`;
+    row.querySelector('.sample').style.fontSize = `${size}px`;
+    comparison.append(row);
   }
 
   // Wait for Datatype font, then reveal page

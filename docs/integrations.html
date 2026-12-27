@@ -60,7 +60,7 @@
   font-family: 'Datatype';
   src: url('/fonts/Datatype.woff2') format('woff2');
   font-weight: 100 900;      /* Variable weight axis */
-  font-stretch: 0% 100%;     /* Variable width axis */
+  font-stretch: 50% 150%;     /* Variable width axis */
   font-display: swap;
 }</code></pre>
 
@@ -85,14 +85,15 @@
 
   <h3>Next.js</h3>
   <p><strong>Using next/font/local (Recommended)</strong></p>
-  <pre><code>// app/layout.js or pages/_app.js
+  <p>For the App Router, place <code>Datatype.woff2</code> in <code>app/fonts/</code> and load it in the root layout.</p>
+  <pre><code>// app/layout.js
 import localFont from 'next/font/local'
 
 const datatype = localFont({
   src: './fonts/Datatype.woff2',
   variable: '--font-datatype',
   weight: '100 900',
-  stretch: '0% 100%',
+  declarations: [{ prop: 'font-stretch', value: '50% 150%' }],
   display: 'swap',
 })
 
@@ -120,7 +121,7 @@ export default function RootLayout({ children }) {
     font-family: 'Datatype';
     src: url('/fonts/Datatype.woff2') format('woff2');
     font-weight: 100 900;
-    font-stretch: 0% 100%;
+    font-stretch: 50% 150%;
     font-display: swap;
   }
 
@@ -137,7 +138,7 @@ export default function RootLayout({ children }) {
   font-family: 'Datatype';
   src: url('/fonts/Datatype.woff2') format('woff2');
   font-weight: 100 900;
-  font-stretch: 0% 100%;
+  font-stretch: 50% 150%;
   font-display: swap;
 }
 
@@ -161,7 +162,7 @@ module.exports = function(eleventyConfig) {
   font-family: 'Datatype';
   src: url('/fonts/Datatype.woff2') format('woff2');
   font-weight: 100 900;
-  font-stretch: 0% 100%;
+  font-stretch: 50% 150%;
   font-display: swap;
 }</code></pre>
 
@@ -186,8 +187,8 @@ module.exports = function(eleventyConfig) {
       <tr>
         <td><strong>Width</strong></td>
         <td><code>wdth</code></td>
-        <td>0–100</td>
-        <td>50</td>
+        <td>50–150</td>
+        <td>100</td>
         <td>Controls spacing between chart elements</td>
       </tr>
       <tr>
@@ -199,6 +200,8 @@ module.exports = function(eleventyConfig) {
       </tr>
     </tbody>
   </table>
+
+  <p>The <a href="index.html#wdthSlider">demo’s Width slider</a> runs from 0 to 100. Add 50 to the slider value to get the font’s <code>wdth</code> value. The midpoint of 50 corresponds to the default width of 100.</p>
 
   <h3>Controlling axes with CSS</h3>
   <p><strong>Method 1: Standard properties (Recommended)</strong></p>
