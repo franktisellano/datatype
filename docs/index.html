@@ -36,112 +36,170 @@
 <style>
   /* Page-specific styles for specimen page */
 
-  /* Hide everything until Datatype font loads */
-  body { opacity: 0; transition: opacity 0.4s ease; }
-  body.fonts-loaded { opacity: 1; }
-
-  /* Charts fade in */
-  .demo, .rendered, .axes-demo, .sample, .d,
-  .syntax-card, .inline-block, .stock-table {
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-  }
-  body.fonts-loaded .demo,
-  body.fonts-loaded .rendered,
-  body.fonts-loaded .axes-demo,
-  body.fonts-loaded .sample,
-  body.fonts-loaded .d,
-  body.fonts-loaded .syntax-card,
-  body.fonts-loaded .inline-block,
-  body.fonts-loaded .stock-table {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  body {
-    padding-top: 6rem;
-  }
-
-  /* CTA bar */
-  .cta-bar {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0 0 2rem;
-  }
-  .cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    font-family: 'Fira Code', monospace;
-    font-size: 0.8rem;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .cta-btn:hover {
-    background: var(--border);
-    border-color: var(--muted);
-    text-decoration: none;
-  }
-  .cta-btn svg {
-    width: 13px;
-    height: 13px;
-    fill: currentColor;
-    flex-shrink: 0;
-  }
-
-  /* Hero */
   .hero {
-    padding: 0 0 4rem;
+    width: 90%;
+    margin: clamp(2rem, 5vw, 5rem) auto 0;
     text-align: center;
-    overflow: hidden;
   }
   .hero h1 {
-    font-family: 'Zilla Slab', Georgia, serif;
-    font-size: 10vw;
+    font-size: 18.6vw;
     font-weight: 300;
-    font-style: italic;
     text-transform: uppercase;
     letter-spacing: -0.02em;
-    line-height: 0.8;
+    line-height: 0.85;
     margin: 0;
-    padding: 0;
-    white-space: nowrap;
-    display: block;
-    text-align: center;
-    margin-left: 0;
   }
-  .hero .tagline {
-    font-family: 'Zilla Slab', Georgia, serif;
-    font-style: italic;
-    font-size: 3vw;
-    color: var(--muted);
-    margin-bottom: 1rem;
-    font-weight: 400;
+  .tagline {
+    font: italic clamp(1.25rem, 3.24vw, 4rem)/1.25 'Zilla Slab', Georgia, serif;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    white-space: nowrap;
+    text-wrap: balance;
+    margin: 1rem auto clamp(2rem, 4vw, 4rem);
   }
-  .hero .demo {
-    font-family: 'Datatype', 'Inter', sans-serif;
-    line-height: 1.8;
+  .playground {
+    max-width: 52rem;
+    margin: auto;
+  }
+  .examples, .cta-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .examples button, .cta-bar a {
+    font: 500 0.95rem 'Inter', system-ui, sans-serif;
+    min-height: 44px;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    padding: 0 0.75rem;
+  }
+  .examples {
+    gap: 0;
+    margin: 0 auto 1.5rem;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--muted);
+  }
+  .examples button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.4rem 1rem;
     color: var(--text);
-    font-variation-settings: 'wdth' 60;
-    white-space: nowrap;
-    padding-bottom: 1rem;
   }
-  .hero .demo-label {
-    font-size: 0.75rem;
-    color: var(--light);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    margin-top: 1rem;
+  .examples button + button { border-left: 1px solid var(--muted); }
+  .examples button:hover { background: var(--code-bg); }
+  .examples button[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .examples button:focus-visible { z-index: 1; }
+  .example-icon::before {
+    content: attr(data-chart);
+    font: 1.25rem/1 Datatype, sans-serif;
+  }
+  .experiment {
+    border-block: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.75rem 0;
+  }
+  .editor { text-align: left; }
+  .editor label {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .expression-field {
+    display: flex;
+    align-items: center;
+    margin-top: 0.4rem;
+    background: var(--code-bg);
+    border-bottom: 2px solid var(--muted);
+  }
+  .expression-field:focus-within { border-color: var(--accent); }
+  .expression-field:has([aria-invalid="true"]) { border-color: var(--error); }
+  .expression-field input {
+    min-width: 0;
+    flex: 1;
+    height: 52px;
+    padding: 0 0.65rem;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--text);
+    caret-color: var(--accent);
+    font: clamp(1rem, 2vw, 1.3rem) 'Fira Code', monospace;
+  }
+  .expression-field button {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-left: 1px solid var(--border);
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.4rem;
+  }
+  .expression-field button:hover { background: var(--border); }
+  .expression-field :focus-visible { outline-offset: -3px; }
+  .arrow { font-size: 2rem; color: var(--muted); }
+  .preview {
+    display: grid;
+    place-items: center;
+    min-height: 7rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #chart {
+    font: 6rem/1 Datatype, sans-serif;
+    font-stretch: 100%;
+    white-space: nowrap;
+  }
+  #chartMessage { font-size: 0.95rem; margin: 0; color: var(--error); }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .preview-note { font-size: 0.875rem; margin: 1rem auto 0; text-wrap: balance; }
+  .cta-bar { margin-top: 2rem; }
+  .cta-bar a {
+    display: inline-flex;
+    align-items: center;
+    text-underline-offset: 0.25em;
+    color: var(--text);
+  }
+  .cta-bar a[download] {
+    background: var(--text);
+    color: var(--bg);
+    padding: 0 1.25rem;
+    text-decoration: none;
+  }
+  .cta-bar a:hover { opacity: 0.8; }
+  @media (max-width: 900px) {
+    .hero { margin-top: 4rem; }
+  }
+  @media (max-width: 700px) {
+    .experiment { grid-template-columns: 100%; gap: 1rem; padding: 1rem 0; }
+    .arrow { display: none; }
+    .cta-bar { gap: 0; }
+    .examples { width: 100%; }
+    .examples button { flex: 1; flex-direction: column; gap: 0.25rem; min-height: 66px; }
+    .examples button, .cta-bar a { padding-inline: 0.55rem; font-size: 0.875rem; }
+    .cta-bar { flex-wrap: wrap; margin-top: 1.25rem; }
+    .cta-bar a[download] { padding-inline: 0.75rem; }
+    .tagline { max-width: 25ch; }
+  }
+
+  @media (max-width: 420px) {
+    .examples { display: grid; grid-template-columns: 1fr 1fr; }
+    .examples button:nth-child(odd) { border-left: none; }
+    .examples button:nth-child(n+3) { border-top: 1px solid var(--muted); }
   }
 
   /* Sections */
@@ -165,7 +223,7 @@
   /* Syntax showcase */
   .syntax-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
     margin: 1.5rem 0;
   }
@@ -196,10 +254,9 @@
 
   /* Variable axes */
   .axes-controls {
-    display: flex;
-    gap: 0;
-    margin: 1.5rem 0 0;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    margin-top: 1.5rem;
     border: 1px solid var(--border);
     border-bottom: none;
   }
@@ -207,7 +264,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 1rem 1.5rem;
+    min-width: 0;
+    padding: 1rem;
     border-right: 1px solid var(--border);
   }
   .axis-control:last-child {
@@ -225,43 +283,97 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
-  .axis-control input[type="range"] {
-    width: 180px;
-    accent-color: var(--accent);
+  :is(.axis-control, .playback) input[type="range"] {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    appearance: none;
+    cursor: pointer;
+    background:
+      linear-gradient(to right, var(--text) var(--progress), transparent 0) center / 100% 4px no-repeat,
+      linear-gradient(var(--muted), var(--muted)) center / 100% 1px no-repeat;
   }
+  :is(.axis-control, .playback) input::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  :is(.axis-control, .playback) input:is(:hover, :active)::-webkit-slider-thumb { background: var(--text); }
+  :is(.axis-control, .playback) input::-moz-range-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  :is(.axis-control, .playback) input:is(:hover, :active)::-moz-range-thumb { background: var(--text); }
   .axis-control .val {
-    font-family: 'Fira Code', monospace;
-    font-size: 0.8rem;
-    color: var(--accent);
-    min-width: 28px;
+    font: 1rem 'Fira Code', monospace;
+    min-width: 3ch;
     text-align: right;
   }
+  .size-field { position: relative; }
+  .size-field::after {
+    content: "";
+    position: absolute;
+    right: 1rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    pointer-events: none;
+  }
   .axis-control select {
-    font-family: 'Fira Code', monospace;
-    font-size: 0.8rem;
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    font: 1rem 'Fira Code', monospace;
     color: var(--text);
     background: var(--bg);
-    border: 1px solid var(--border);
-    padding: 4px 8px;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    padding: 0 2.5rem 0 0.75rem;
     cursor: pointer;
+  }
+  @media (forced-colors: active) {
+    :is(.axis-control, .playback) input[type="range"], .axis-control select { appearance: auto; }
+    .size-field::after { display: none; }
+    .examples button[aria-pressed="true"] { text-decoration: underline; }
+    .expression-field input { border: 1px solid CanvasText; }
   }
   .axes-demo {
     font-family: 'Datatype', 'Inter', sans-serif;
     font-size: 1.75rem;
-    line-height: 2.2;
-    padding: 1.5rem;
-    font-stretch: var(--axes-wdth);
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+    font-stretch: calc(50% + var(--axes-wdth));
     font-weight: var(--axes-wght);
-    text-align: center;
-    overflow-x: auto;
-    white-space: nowrap;
     border: 1px solid var(--border);
+  }
+  .axes-demo, .size-row .sample {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em 0.75em;
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .axes-demo > span, .sample > span {
+    flex: none;
+    white-space: nowrap;
   }
 
   /* Size comparison */
   .size-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 1rem;
     padding: 0.4rem 0;
     /* border-bottom: 1px solid var(--border); */
@@ -276,10 +388,7 @@
   }
   .size-row .sample {
     font-family: 'Datatype', 'Inter', sans-serif;
-    white-space: nowrap;
-  }
-  #sizeComparison {
-    overflow-x: auto;
+    flex: 1;
   }
 
   /* Inline usage */
@@ -315,6 +424,79 @@
   .inline-block.mono-block .prose {
     font-family: 'Fira Code', monospace;
     font-size: 0.95rem;
+  }
+
+  .job {
+    display: grid;
+    grid-template-columns: 6ch auto 4ch 1fr;
+    align-items: center;
+    column-gap: 1ch;
+  }
+  .job .percent { text-align: right; }
+  @media (max-width: 475px) {
+    .job { grid-template-columns: 6ch 1fr 4ch; }
+    .job .progress { justify-self: center; }
+    .job .count { grid-column: 1 / -1; color: var(--muted); }
+    .job + .job { margin-top: 0.5rem; }
+  }
+
+  /* Animated data table */
+  #animation table { table-layout: fixed; margin-bottom: 0.75rem; }
+  #animation thead th:first-child { width: 23%; }
+  #animation thead th:last-child { width: 31%; }
+  #animation tbody th { background: transparent; font-weight: 500; }
+  #animation th { font-size: 0.9rem; }
+  #animation td:last-child, #animation th:last-child { text-align: center; }
+  #animation td { height: 5rem; }
+  #animation td code { background: none; padding: 0; overflow-wrap: anywhere; }
+  #animation .chart {
+    display: inline-block;
+    font: 2.5rem/1 Datatype, sans-serif;
+    vertical-align: middle;
+  }
+  #animation .completion { font-size: 4rem; font-stretch: 150%; }
+  .playback {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .playback button {
+    min-width: 5rem;
+    min-height: 44px;
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--text);
+    font: 500 0.95rem 'Inter', sans-serif;
+    cursor: pointer;
+  }
+  .playback button:hover { opacity: 0.85; }
+  .playback span { font: 0.875rem 'Fira Code', monospace; white-space: nowrap; }
+  #animation summary {
+    cursor: pointer;
+    padding: 0.75rem 0;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (max-width: 780px) {
+    #animation table { table-layout: auto; }
+    #animation thead th:first-child { width: auto; }
+    #animation thead th:last-child { width: 40%; }
+    #animation th, #animation td { padding: 0.5rem 0.25rem; }
+    #animation .chart { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+    #animation .completion { font-size: 3rem; }
+    .playback { gap: 0.6rem; }
+  }
+  @media (max-width: 590px) {
+    #animation thead th:nth-child(2) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    #animation tbody tr { display: grid; grid-template-columns: 1fr 1fr; align-items: center; border-bottom: 1px solid var(--border); }
+    #animation table, #animation thead, #animation tbody { display: block; }
+    #animation thead tr { display: grid; grid-template-columns: 1fr 1fr; }
+    #animation thead th:last-child { width: auto; }
+    #animation tbody td, #animation tbody th { height: auto; border: 0; }
+    #animation td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; padding-top: 0; color: var(--muted); }
+    #animation td:last-child { height: 4rem; display: grid; place-items: center; }
+    #animation td code { font-size: 0.8rem !important; }
   }
 
   /* Stock table */
@@ -365,6 +547,15 @@
     letter-spacing: 0;
     line-height: 1;
   }
+  .stock-table .position {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .stock-table .position .d {
+    font: 2rem/1 Datatype, sans-serif;
+    vertical-align: middle;
+    font-stretch: 150%;
+  }
   .stock-table .price {
     font-variant-numeric: tabular-nums;
     font-weight: 500;
@@ -374,10 +565,11 @@
     font-size: 0.8rem;
     font-weight: 500;
   }
-  .stock-table .spark.up { color: #2a9d4e; }
-  .stock-table .spark.down { color: #d64040; }
-  .stock-table .change.up { color: #2a9d4e; }
-  .stock-table .change.down { color: #d64040; }
+  .stock-table .up { color: #18763b; }
+  .stock-table .down { color: #b82e2e; }
+  [data-theme="dark"] .stock-table .up { color: #6bd492; }
+  [data-theme="dark"] .stock-table .down { color: #ff918c; }
+  .prose .progress { font-stretch: 150%; font-size: 1.6em; line-height: 1; vertical-align: middle; }
 
   /* Code snippet */
   .code-block {
@@ -480,11 +672,18 @@
   }
 
   @media (max-width: 600px) {
-    .hero h1 { font-size: 10vw; }
     .syntax-grid { grid-template-columns: 1fr; }
-    .axes-controls { flex-direction: column; gap: 1rem; }
+    .axes-controls { grid-template-columns: 100%; }
+    .axis-control { border-right: none; padding: 0.75rem 1rem; }
+    .axis-control + .axis-control { border-top: 1px solid var(--border); }
     .container { padding: 0 1.25rem; }
     .stock-table .company { display: none; }
+    .stock-table th, .stock-table td { padding-inline: 0.15rem; }
+    .stock-table .spark { font-size: 1rem; font-stretch: 80%; }
+    .stock-table .position .d { display: block; }
+    .stock-table th { letter-spacing: normal; }
+    .stock-table td { font-size: 0.8125rem; }
+    .inline-block { padding: 1rem; }
     section h2 { font-size: 2rem; }
     footer .container {
       flex-direction: column;
@@ -500,17 +699,36 @@
 
 <!-- Hero -->
 <div class="hero">
-  <h1>Datatype</h1>
+  <h1 tabindex="-1">Datatype</h1>
   <p class="tagline">A variable font that turns text into charts.</p>
-  <div class="demo" role="img" aria-label="Sample bar charts, sparklines, and pie charts rendered with the Datatype font">{b:20,55,40,80,65}&nbsp;&nbsp;&nbsp;{l:10,40,25,70,50,90}&nbsp;&nbsp;&nbsp;{p:73}&nbsp;&nbsp;&nbsp;{b:85,30,60,10,45}&nbsp;&nbsp;&nbsp;{l:50,20,80,35,65,10}&nbsp;&nbsp;&nbsp;{p:41}</div>
-</div>
-
-<!-- CTA bar -->
-<div class="cta-bar container">
-  <a class="cta-btn" href="https://github.com/franktisellano/datatype" target="_blank" rel="noopener noreferrer"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub<span style="opacity: 0.6; margin-left: 2px;"><span id="gh-star-icon" style="font-size: 1.4em; line-height: 1;">★</span><span id="gh-star-count"></span></span></a>
-  <a class="cta-btn" href="https://fonts.google.com/specimen/Datatype" target="_blank" rel="noopener noreferrer"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 2.8A3.6 3.6 0 1 0 4 10a3.6 3.6 0 0 0 0-7.2zm7.6 0v18.4h7.2a5.2 5.2 0 1 1 0-10.4 4 4 0 1 1 0-8zm7.2 0v8a4 4 0 1 0 0-8zm0 8v10.4A5.2 5.2 0 0 0 24 16a5.2 5.2 0 0 0-5.2-5.2zm-7.7-7.206L0 21.199h8.8l2.3-3.64Z"/></svg>
-    Google Fonts
-  </a>
+  <div class="playground" hidden>
+    <div class="examples" role="group" aria-label="Chart examples">
+      <button data-type="b" aria-pressed="true"><span class="example-icon" aria-hidden="true" data-chart="{b:35,95,60}"></span>Bar chart</button>
+      <button data-type="l" aria-pressed="false"><span class="example-icon" aria-hidden="true" data-chart="{l:10,70,35,95}"></span>Sparkline</button>
+      <button data-type="p" aria-pressed="false"><span class="example-icon" aria-hidden="true" data-chart="{p:65}"></span>Pie chart</button>
+      <button data-type="h" aria-pressed="false"><span class="example-icon" aria-hidden="true" data-chart="{h:65}"></span>Progress bar</button>
+    </div>
+    <div class="experiment">
+      <div class="editor">
+        <label for="expression">Edit the numbers (−100 to 100)</label>
+        <div class="expression-field">
+          <input id="expression" value="{b:-45,20,70,-30,95}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="chartMessage">
+          <button id="resetChart" aria-label="Reset current chart" title="Reset current chart">↺</button>
+        </div>
+      </div>
+      <span class="visually-hidden" id="chartResult" aria-live="polite" aria-atomic="true"></span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="preview">
+        <span id="chart" role="img" hidden></span>
+        <p id="chartMessage" role="status"></p>
+      </div>
+    </div>
+  </div>
+  <div class="cta-bar">
+    <a href="Datatype.woff2" download>Download font ↓</a>
+    <a href="integrations.html">Integration guide</a>
+  </div>
+  <p class="preview-note">This preview font includes <a href="https://github.com/franktisellano/datatype/pull/8">progress bars</a> and <a href="https://github.com/franktisellano/datatype/pull/9">negative values</a> from two open pull requests.</p>
 </div>
 
 <!-- What it does -->
@@ -538,6 +756,11 @@
         <code>{p:65}</code>
         <div class="type-label">Pie chart</div>
       </div>
+      <div class="syntax-card">
+        <div class="rendered" role="img" aria-label="Progress bar, 65%">{h:65}</div>
+        <code>{h:65}</code>
+        <div class="type-label">Progress bar</div>
+      </div>
     </div>
   </div>
 </section>
@@ -555,19 +778,19 @@
         <label for="wdthSlider">Width</label>
         <div class="control-row">
           <input type="range" id="wdthSlider" min="0" max="100" value="50" step="1">
-          <span class="val" id="wdthVal">50</span>
+          <span class="val" aria-hidden="true" id="wdthVal">50</span>
         </div>
       </div>
       <div class="axis-control">
         <label for="thckSlider">Weight</label>
         <div class="control-row">
           <input type="range" id="thckSlider" min="100" max="900" value="400" step="1">
-          <span class="val" id="thckVal">400</span>
+          <span class="val" aria-hidden="true" id="thckVal">400</span>
         </div>
       </div>
       <div class="axis-control">
         <label for="axesSizeSelect">Size</label>
-        <div class="control-row">
+        <div class="control-row size-field">
           <select id="axesSizeSelect">
             <option value="8">8px</option>
             <option value="10">10px</option>
@@ -584,8 +807,8 @@
         </div>
       </div>
     </div>
-    <div class="axes-demo" id="axesDemo" role="img" aria-label="Bar chart, 7 columns, values from left to right: 15, 45, 80, 30, 60, 90, 20; Sparkline, 8 points, values from left to right: 5, 35, 20, 70, 45, 85, 30, 60; Pie chart, value is 52%" style="--axes-wdth: 50%; --axes-wght: 400; font-size: 48px;">
-      {b:15,45,80,30,60,90,20} &nbsp; {l:5,35,20,70,45,85,30,60} &nbsp; {p:52}
+    <div class="axes-demo" id="axesDemo" role="img" aria-label="Bar chart, 7 columns, values from left to right: 15, 45, 80, 30, 60, 90, 20; Sparkline, 8 points, values from left to right: 5, 35, 20, 70, 45, 85, 30, 60; Pie chart, value is 52%. Progress bar, 65%" style="--axes-wdth: 50%; --axes-wght: 400; font-size: 48px;">
+      <span>{b:15,45,80,30,60,90,20}</span> <span>{l:5,35,20,70,45,85,30,60}</span> <span>{p:52}</span> <span>{h:65}</span>
     </div>
   </div>
 </section>
@@ -595,46 +818,29 @@
   <div class="container">
     <h2>Datatype at different sizes</h2>
     <p>The same expressions rendered from 14px to 64px.</p>
-    <div id="sizeComparison">
+    <div id="sizeComparison"></div>
+    <template id="sizeRow">
       <div class="size-row">
-        <span class="sz">14px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:14px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
+        <span class="sz"></span>
+        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%. Progress bar, 65%"><span>{b:30,70,20,90}</span> <span>{l:20,50,30,80,10}</span> <span>{p:65}</span> <span>{h:65}</span></span>
       </div>
-      <div class="size-row">
-        <span class="sz">18px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:18px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">24px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:24px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">36px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:36px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">48px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:48px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-      <div class="size-row">
-        <span class="sz">64px</span>
-        <span class="sample" role="img" aria-label="Bar chart, 4 columns, values from left to right: 30, 70, 20, 90; Sparkline, 5 points, values from left to right: 20, 50, 30, 80, 10; Pie chart, value is 65%" style="font-size:64px">{b:30,70,20,90} &nbsp; {l:20,50,30,80,10} &nbsp; {p:65}</span>
-      </div>
-    </div>
+    </template>
   </div>
 </section>
 
 <!-- In Context -->
-<section>
+<section id="in-context">
   <div class="container">
     <h2>Datatype in context</h2>
-    <p>Datatype charts work anywhere text does &mdash; tables, dashboards, reports. Here's a stock watchlist with sparklines rendered entirely in Datatype.</p>
+    <p>In this sample watchlist, each sparkline traces a stock’s price over 30 days. The progress bar shows where it finished between its low (0%) and high (100%).</p>
 
+    <div class="table-scroll" role="region" aria-label="Stock watchlist" tabindex="0">
     <table class="stock-table">
       <thead>
         <tr>
           <th>Stock</th>
           <th>30d trend</th>
+          <th>Range</th>
           <th>Price</th>
           <th>Change</th>
         </tr>
@@ -643,64 +849,108 @@
         <tr>
           <td><span class="ticker">AAPL</span><span class="company">Apple</span></td>
           <td><span class="spark down" role="img" aria-label="Apple 30-day trend: Sparkline, 10 points, values from left to right: 40, 25, 1, 0, 34, 73, 93, 100, 85, 26">{l:40,25,1,0,34,73,93,100,85,26}</span></td>
+          <td class="position"><span class="d" role="img" aria-label="Progress bar, 26% of the way from the 30-day low to the high">{h:26}</span> <span aria-hidden="true">26%</span></td>
           <td class="price">$255.78</td>
           <td><span class="change down">-2.27%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">MSFT</span><span class="company">Microsoft</span></td>
           <td><span class="spark down" role="img" aria-label="Microsoft 30-day trend: Sparkline, 10 points, values from left to right: 86, 86, 75, 100, 52, 39, 0, 26, 14, 10">{l:86,86,75,100,52,39,0,26,14,10}</span></td>
+          <td class="position"><span class="d" role="img" aria-label="Progress bar, 10% of the way from the 30-day low to the high">{h:10}</span> <span aria-hidden="true">10%</span></td>
           <td class="price">$401.32</td>
           <td><span class="change down">-0.13%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">NVDA</span><span class="company">Nvidia</span></td>
           <td><span class="spark down" role="img" aria-label="Nvidia 30-day trend: Sparkline, 10 points, values from left to right: 55, 70, 63, 71, 100, 67, 0, 88, 88, 53">{l:55,70,63,71,100,67,0,88,88,53}</span></td>
+          <td class="position"><span class="d" role="img" aria-label="Progress bar, 53% of the way from the 30-day low to the high">{h:53}</span> <span aria-hidden="true">53%</span></td>
           <td class="price">$182.81</td>
           <td><span class="change down">-2.21%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">TSLA</span><span class="company">Tesla</span></td>
           <td><span class="spark up" role="img" aria-label="Tesla 30-day trend: Sparkline, 10 points, values from left to right: 81, 77, 100, 73, 37, 47, 0, 39, 60, 39">{l:81,77,100,73,37,47,0,39,60,39}</span></td>
+          <td class="position"><span class="d" role="img" aria-label="Progress bar, 39% of the way from the 30-day low to the high">{h:39}</span> <span aria-hidden="true">39%</span></td>
           <td class="price">$417.44</td>
           <td><span class="change up">+0.09%</span></td>
         </tr>
         <tr>
           <td><span class="ticker">AMZN</span><span class="company">Amazon</span></td>
           <td><span class="spark down" role="img" aria-label="Amazon 30-day trend: Sparkline, 10 points, values from left to right: 86, 91, 81, 90, 97, 100, 54, 23, 12, 0">{l:86,91,81,90,97,100,54,23,12,0}</span></td>
+          <td class="position"><span class="d" role="img" aria-label="Progress bar, 0% of the way from the 30-day low to the high">{h:0}</span> <span aria-hidden="true">0%</span></td>
           <td class="price">$198.79</td>
           <td><span class="change down">-0.41%</span></td>
         </tr>
       </tbody>
     </table>
+    </div>
 
-    <p>Charts sit naturally within running prose, matching the surrounding typeface's metrics.</p>
+    <p>A negative value moves zero to the centre of a bar chart or sparkline. These examples show how gains, losses and progress read alongside text.</p>
 
     <div class="inline-block serif-block">
       <div class="font-label">Merriweather (Serif)</div>
       <div class="prose">
-        Revenue grew steadily through Q3 <span class="d" role="img" aria-label="Sparkline, 10 points, values from left to right: 15, 28, 40, 52, 63, 78, 88, 95, 74, 58">{l:15,28,40,52,63,78,88,95,74,58}</span> before
-        a seasonal dip. Market share <span class="d" role="img" aria-label="Pie chart, value is 34%">{p:34}</span> held firm against competitors,
-        and our product mix <span class="d" role="img" aria-label="Bar chart, 4 columns, values from left to right: 60, 45, 80, 30">{b:60,45,80,30}</span> shifted toward higher margins.
+        The first two months brought losses, but the next four were profitable
+        <span class="d" role="img" aria-label="Monthly profit in thousands of dollars, January to June: minus 60, minus 25, 15, 35, 50, 85">{b:-60,-25,15,35,50,85}</span>.
+        We closed June with a profit of $85,000 and a market share of 34% <span class="d" role="img" aria-label="Pie chart, 34%">{p:34}</span>.
       </div>
     </div>
 
     <div class="inline-block sans-block">
       <div class="font-label">IBM Plex Sans (Sans-serif)</div>
       <div class="prose">
-        The patient's heart rate <span class="d" role="img" aria-label="Sparkline, 8 points, values from left to right: 68, 82, 55, 90, 42, 78, 60, 85">{l:68,82,55,90,42,78,60,85}</span> remained within
-        normal range. Blood oxygen <span class="d" role="img" aria-label="Pie chart, value is 97%">{p:97}</span> was excellent, and the weekly
-        activity breakdown <span class="d" role="img" aria-label="Bar chart, 5 columns, values from left to right: 25, 40, 55, 75, 90">{b:25,40,55,75,90}</span> showed consistent improvement.
+        The tide gauge recorded a swing from 65 cm below the harbour’s usual water level to 80 cm above it
+        <span class="d" role="img" aria-label="Hourly water levels in centimetres relative to the usual level: minus 65, minus 40, minus 10, 35, 80, 55, 15">{l:-65,-40,-10,35,80,55,15}</span>.
+        By noon, the water was just 15 cm above normal.
       </div>
     </div>
 
     <div class="inline-block mono-block">
       <div class="font-label">Fira Code (Monospace)</div>
       <div class="prose">
-        cpu_load <span class="d" role="img" aria-label="Sparkline, 8 points, values from left to right: 15, 45, 90, 30, 75, 20, 85, 95">{l:15,45,90,30,75,20,85,95}</span> spiking
-        mem_used <span class="d" role="img" aria-label="Pie chart, value is 78%">{p:78}</span>
-        req/s by endpoint <span class="d" role="img" aria-label="Bar chart, 5 columns, values from left to right: 90, 35, 70, 15, 60">{b:90,35,70,15,60}</span>
+        <div class="job">build <span class="d progress" role="img" aria-label="Build progress, 100%">{h:100}</span> <span class="percent">100%</span> <span class="count">24/24 packages</span></div>
+        <div class="job">tests <span class="d progress" role="img" aria-label="Test progress, 75%">{h:75}</span> <span class="percent">75%</span> <span class="count">180/240 checks</span></div>
+        <div class="job">deploy <span class="d progress" role="img" aria-label="Deployment progress, 25%">{h:25}</span> <span class="percent">25%</span> <span class="count">2/8 regions</span></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="animation" hidden>
+  <div class="container">
+    <h2>Datatype in motion</h2>
+    <p>Follow a simulated file export. The sparkline tracks CPU usage over the last six seconds. Bars above zero show the queue growing, and bars below zero show it shrinking.</p>
+    <table role="table" aria-label="Simulated file export">
+      <thead><tr role="row"><th role="columnheader" scope="col">Metric</th><th role="columnheader" scope="col">Expression</th><th role="columnheader" scope="col">Preview</th></tr></thead>
+      <tbody>
+        <tr role="row"><th role="rowheader" scope="row">CPU usage</th><td role="cell"><code></code></td><td role="cell"><span class="chart" role="img"></span></td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Queue change</th><td role="cell"><code></code></td><td role="cell"><span class="chart" role="img"></span></td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Exported</th><td role="cell"><code></code></td><td role="cell"><span class="chart completion" role="img"></span></td></tr>
+      </tbody>
+    </table>
+    <div class="playback">
+      <button type="button">Play</button>
+      <label class="visually-hidden" for="exportTime">Export time in seconds</label>
+      <input type="range" id="exportTime" min="0" max="16" step="0.1" value="0">
+      <span aria-hidden="true">0:00 / 0:16</span>
+    </div>
+    <details>
+      <summary>How to animate a table cell</summary>
+      <p>Apply Datatype to the chart span. Each time your data changes, replace the expression and update its accessible label. Here’s a four-second example using the <a href="integrations.html#accessibility">label helper</a>.</p>
+      <pre><code>&lt;td&gt;&lt;span class="chart" role="img" aria-label="Progress bar, 0%"&gt;{h:0}&lt;/span&gt;&lt;/td&gt;</code></pre>
+      <pre><code>const cell = document.querySelector('td .chart');
+
+function update(percent) {
+  cell.textContent = '{h:' + percent + '}';
+  DatatypeA11y.enhanceChartElement(cell, { overwrite: true });
+}
+
+let percent = 0;
+const timer = setInterval(() =&gt; {
+  update(++percent);
+  if (percent === 100) clearInterval(timer);
+}, 40);</code></pre>
+    </details>
   </div>
 </section>
 
@@ -714,6 +964,8 @@
 <span class="sel">@font-face</span> {
   <span class="prop">font-family</span>: <span class="val">'Datatype'</span>;
   <span class="prop">src</span>: <span class="val">url('Datatype.woff2') format('woff2')</span>;
+  <span class="prop">font-weight</span>: <span class="val">100 900</span>;
+  <span class="prop">font-stretch</span>: <span class="val">50% 150%</span>;
   <span class="prop">font-display</span>: <span class="val">swap</span>;
 }
 
@@ -721,7 +973,7 @@
 <span class="sel">.chart</span> {
   <span class="prop">font-family</span>: <span class="val">'Datatype', sans-serif</span>;
   <span class="comment">/* Optional: adjust axes */</span>
-  <span class="prop">font-variation-settings</span>: <span class="val">'wdth' 15</span>;
+  <span class="prop">font-stretch</span>: <span class="val">75%</span>;
   <span class="prop">font-weight</span>: <span class="val">400</span>;
 }</div>
 
@@ -737,31 +989,41 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
 
     <div class="syntax-ref">
       <h3>Bar charts <code>{b:values}</code></h3>
-      <p>Comma-separated values, each 0&ndash;100. Up to 20 bars.</p>
+      <p>Comma-separated values from -100 to 100. Up to 20 bars. A negative value switches the chart to a centred signed scale.</p>
       <div class="ref-example">
-        <div class="rendered" role="img" aria-label="Bar chart, 5 columns, values from left to right: 15, 45, 80, 30, 60">{b:15,45,80,30,60}</div>
-        <code>{b:15,45,80,30,60}</code>
-        <div class="ref-details">5 bars &mdash; values set bar height as a percentage</div>
+        <div class="rendered" role="img" aria-label="Bar chart, 5 columns, values from left to right: -60, -20, 0, 45, 100">{b:-60,-20,0,45,100}</div>
+        <code>{b:-60,-20,0,45,100}</code>
+        <div class="ref-details">5 bars &mdash; negative values extend below zero</div>
       </div>
     </div>
 
     <div class="syntax-ref">
       <h3>Sparklines <code>{l:values}</code></h3>
-      <p>Comma-separated values, each 0&ndash;100. Up to 20 points.</p>
+      <p>Comma-separated values from -100 to 100. Up to 20 points. A negative value places zero at the midpoint.</p>
       <div class="ref-example">
-        <div class="rendered" role="img" aria-label="Sparkline, 7 points, values from left to right: 10, 40, 25, 70, 50, 90, 35">{l:10,40,25,70,50,90,35}</div>
-        <code>{l:10,40,25,70,50,90,35}</code>
-        <div class="ref-details">7 points &mdash; values set point height as a percentage</div>
+        <div class="rendered" role="img" aria-label="Sparkline, 5 points, values from left to right: -80, -25, 30, -10, 75">{l:-80,-25,30,-10,75}</div>
+        <code>{l:-80,-25,30,-10,75}</code>
+        <div class="ref-details">5 points &mdash; the line crosses a centred zero</div>
       </div>
     </div>
 
     <div class="syntax-ref">
       <h3>Pie charts <code>{p:value}</code></h3>
-      <p>A single value, 0&ndash;100, representing the percentage filled.</p>
+      <p>Enter a percentage from 0 to 100 without leading zeros.</p>
       <div class="ref-example">
         <div class="rendered" role="img" aria-label="Pie chart, value is 62%">{p:62}</div>
         <code>{p:62}</code>
         <div class="ref-details">62% filled</div>
+      </div>
+    </div>
+
+    <div class="syntax-ref">
+      <h3>Progress bars <code>{h:value}</code></h3>
+      <p>A single value, 0&ndash;100, filling an outlined horizontal track.</p>
+      <div class="ref-example">
+        <div class="rendered" role="img" aria-label="Progress bar, 65%">{h:65}</div>
+        <code>{h:65}</code>
+        <div class="ref-details">65% filled</div>
       </div>
     </div>
   </div>
@@ -787,8 +1049,12 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
   </div>
 </footer>
 
-<button class="theme-toggle" aria-label="Toggle dark mode">☾</button>
+<button class="theme-toggle" aria-label="Toggle dark mode">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+</button>
 
+<script src="datatype-a11y.js"></script>
 <script>
 (function() {
   // Theme toggle
@@ -797,55 +1063,103 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
 
   function setTheme(dark) {
     html.setAttribute('data-theme', dark ? 'dark' : 'light');
-    toggle.textContent = dark ? '☀' : '☾';
+    toggle.setAttribute('aria-pressed', String(dark));
     localStorage.setItem('theme', dark ? 'dark' : 'light');
   }
 
-  // Sync icon with theme already applied by head script
-  toggle.textContent = html.getAttribute('data-theme') === 'dark' ? '☀' : '☾';
+  toggle.setAttribute('aria-pressed', String(html.getAttribute('data-theme') === 'dark'));
 
   toggle.addEventListener('click', () => {
     setTheme(html.getAttribute('data-theme') !== 'dark');
   });
-  // Fit text edge-to-edge
-  const h1 = document.querySelector('.hero h1');
-  const tagline = document.querySelector('.hero .tagline');
-  const demo = document.querySelector('.hero .demo');
+  const input = document.querySelector('#expression');
+  const chart = document.querySelector('#chart');
+  const message = document.querySelector('#chartMessage');
+  const examples = document.querySelectorAll('.examples button');
+  const result = document.querySelector('#chartResult');
+  let announcement;
+  let series = input.defaultValue.slice(3, -1);
+  const percentages = { p: '65', h: '65' };
+  const editorLabel = document.querySelector('label[for=expression]');
 
-  function fitText(el, targetWidth) {
-    el.style.display = 'inline-block';
-    el.style.fontSize = '100px';
-    const naturalWidth = el.scrollWidth;
-    el.style.display = '';
-    el.style.fontSize = (targetWidth / naturalWidth) * 100 + 'px';
+  function fitChart() {
+    if (chart.hidden) return;
+    chart.style.fontSize = '6rem';
+    const width = chart.getBoundingClientRect().width;
+    const available = chart.parentElement.clientWidth;
+    if (width > available) chart.style.fontSize = (6 * available / width) + 'rem';
   }
 
-  function fitAll() {
-    const vw = document.documentElement.clientWidth;
-    const sideInset = vw * 0.05;
-    const topInset = vw * 0.03;
-    const innerWidth = vw - sideInset * 2;
-    fitText(h1, innerWidth);
-    fitText(tagline, innerWidth);
-    fitText(demo, innerWidth);
-    const hero = document.querySelector('.hero');
-    hero.style.paddingTop = topInset + 'px';
-    hero.style.paddingLeft = sideInset + 'px';
-    hero.style.paddingRight = sideInset + 'px';
+  function renderChart(announce = true) {
+    const expression = input.value.trim();
+    const label = DatatypeA11y.formatChartLabel(expression);
+    const type = expression[1];
+    const values = expression.slice(3, -1).split(',');
+    let error = '';
+    const percentage = type === 'p' || type === 'h';
+    if (percentage && !label) {
+      error = 'Use one number from 0 to 100 without leading zeros, like {' + type + ':65}.';
+    } else if (values.length > 20) {
+      error = 'Use up to 20 values.';
+    } else if (!label) {
+      error = 'Use whole numbers from −100 to 100, like {b:-20,55,40}.';
+    } else if (type === 'l' && values.length < 2) {
+      error = 'Use at least two points, like {l:20,55}.';
+    }
+
+    input.setAttribute('aria-invalid', String(Boolean(error)));
+    clearTimeout(announcement);
+    result.textContent = '';
+    if (message.textContent !== error) message.textContent = error;
+    chart.hidden = Boolean(error);
+    if (error) return;
+    editorLabel.textContent = percentage ? 'Edit the percentage (0–100)' : 'Edit the numbers (−100 to 100)';
+    if (percentage) percentages[type] = values[0];
+    else series = values.join(',');
+    examples.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.type === type)));
+    chart.textContent = expression;
+    chart.setAttribute('aria-label', label);
+    fitChart();
+    if (announce) {
+      announcement = setTimeout(() => { result.textContent = label; }, 500);
+    }
   }
 
-  // Wait for Datatype font, then reveal page
-  function onFontsReady() {
-    fitAll();
-    document.body.classList.add('fonts-loaded');
+  examples.forEach(button => button.addEventListener('click', () => {
+    const type = button.dataset.type;
+    if (type === 'l' && !series.includes(',')) series += ',55';
+    input.value = '{' + type + ':' + (percentages[type] ?? series) + '}';
+    renderChart();
+  }));
+  document.querySelector('#resetChart').addEventListener('click', () => {
+    const type = document.querySelector('.examples [aria-pressed="true"]').dataset.type;
+    input.value = type in percentages ? '{' + type + ':65}' : input.defaultValue.replace('b:', type + ':');
+    renderChart();
+    input.focus();
+  });
+  input.addEventListener('input', () => renderChart());
+  window.addEventListener('resize', fitChart);
+
+  // Keep the page readable even if the chart font is unavailable.
+  if (window.DatatypeA11y && document.fonts) {
+    document.fonts.load('1em Datatype').then(faces => {
+      if (!faces.length) return;
+      document.querySelector('.playground').hidden = false;
+      renderChart(false);
+    }).catch(() => {
+      message.textContent = 'The chart font could not load. Reload to try again.';
+      document.querySelector('.playground').before(message);
+    });
   }
 
-  if (document.fonts) {
-    document.fonts.load('1em Datatype').then(onFontsReady);
-  } else {
-    window.addEventListener('load', onFontsReady);
+  const comparison = document.getElementById('sizeComparison');
+  const sizeRow = document.getElementById('sizeRow');
+  for (const size of [14, 18, 24, 36, 48, 64]) {
+    const row = sizeRow.content.cloneNode(true);
+    row.querySelector('.sz').textContent = size + 'px';
+    row.querySelector('.sample').style.fontSize = size + 'px';
+    comparison.append(row);
   }
-  window.addEventListener('resize', fitAll);
 
   // Variable axes sliders
   const wdthSlider = document.getElementById('wdthSlider');
@@ -854,26 +1168,50 @@ Results <span class="sel">&lt;span class="chart" role="img" aria-label="Bar char
   const thckVal = document.getElementById('thckVal');
   const axesDemo = document.getElementById('axesDemo');
 
+  // Wrap between complete charts. Only shrink a single chart if it cannot fit alone.
+  function fitSamples(group) {
+    const style = getComputedStyle(group);
+    const available = group.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const samples = Array.from(group.children);
+    samples.forEach(sample => { sample.style.fontSize = ''; });
+    const widths = samples.map(sample => sample.getBoundingClientRect().width);
+    samples.forEach((sample, index) => {
+      if (widths[index] > available) sample.style.fontSize = (available / widths[index]) + 'em';
+    });
+  }
+
+  const groups = document.querySelectorAll('.axes-demo, .size-row .sample');
+  window.addEventListener('resize', () => groups.forEach(fitSamples));
+  document.fonts.ready.then(() => groups.forEach(fitSamples));
+
   function updateAxes() {
     const w = wdthSlider.value;
     const t = thckSlider.value;
+    for (const slider of [wdthSlider, thckSlider]) {
+      const progress = (slider.value - slider.min) / (slider.max - slider.min);
+      slider.style.setProperty('--progress', progress * 100 + '%');
+    }
     wdthVal.textContent = w;
     thckVal.textContent = t;
     // Use standard CSS properties (font-stretch/font-weight) instead of font-variation-settings
     axesDemo.style.setProperty('--axes-wdth', `${w}%`);
     axesDemo.style.setProperty('--axes-wght', t);
+    fitSamples(axesDemo);
   }
 
+  updateAxes();
   wdthSlider.addEventListener('input', updateAxes);
   thckSlider.addEventListener('input', updateAxes);
 
   const axesSizeSelect = document.getElementById('axesSizeSelect');
   axesSizeSelect.addEventListener('change', () => {
     axesDemo.style.fontSize = axesSizeSelect.value + 'px';
+    fitSamples(axesDemo);
   });
 })();
 </script>
 
+<script src="animation.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
 <script>
@@ -897,16 +1235,10 @@ document.querySelectorAll('pre code').forEach(block => {
 if (window.Prism) {
   Prism.highlightAll();
 }
-
-// Fetch and display GitHub Stars
-fetch('https://api.github.com/repos/franktisellano/datatype')
-  .then(response => response.json())
-    .then(data => {
-      if (data.stargazers_count !== undefined) {
-        document.getElementById('gh-star-count').textContent = data.stargazers_count.toLocaleString();
-      }
-    })
-  .catch(error => console.error('Error fetching GitHub stars:', error));
 </script>
+<button class="back-to-top" aria-label="Back to top" title="Back to top" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg>
+</button>
+<script src="back-to-top.js"></script>
 </body>
 </html>
