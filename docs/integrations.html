@@ -39,12 +39,15 @@
 </style>
 </head>
 <body>
-<button class="theme-toggle" aria-label="Toggle dark mode">☾</button>
+<button class="theme-toggle" aria-label="Toggle dark mode">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+</button>
 <div class="container">
   <a href="index.html" class="back-link">← Back to Datatype overview</a>
 
   <div class="intro">
-    <h1>Datatype integration guide</h1>
+    <h1 tabindex="-1">Datatype integration guide</h1>
     <p class="lead">How to use Datatype in web projects, frameworks, and static site generators</p>
   </div>
 
@@ -52,7 +55,8 @@
   <h2>Quick start</h2>
 
   <h3>1. Download the font</h3>
-  <p>Get <code>Datatype.woff2</code> from the <a href="https://github.com/franktisellano/datatype/releases">latest release</a> and add it to your project.</p>
+  <p>This preview font includes <a href="https://github.com/franktisellano/datatype/pull/8">progress bars</a> and <a href="https://github.com/franktisellano/datatype/pull/9">negative values</a> from two open pull requests.</p>
+  <p>Download <a href="Datatype.woff2" download>Datatype.woff2</a> and add it to your project.</p>
 
   <h3>2. Load the font</h3>
   <p>Add this CSS to your stylesheet:</p>
@@ -60,7 +64,7 @@
   font-family: 'Datatype';
   src: url('/fonts/Datatype.woff2') format('woff2');
   font-weight: 100 900;      /* Variable weight axis */
-  font-stretch: 0% 100%;     /* Variable width axis */
+  font-stretch: 50% 150%;     /* Variable width axis */
   font-display: swap;
 }</code></pre>
 
@@ -85,14 +89,15 @@
 
   <h3>Next.js</h3>
   <p><strong>Using next/font/local (Recommended)</strong></p>
-  <pre><code>// app/layout.js or pages/_app.js
+  <p>For the App Router, place <code>Datatype.woff2</code> in <code>app/fonts/</code> and load it in the root layout.</p>
+  <pre><code>// app/layout.js
 import localFont from 'next/font/local'
 
 const datatype = localFont({
   src: './fonts/Datatype.woff2',
   variable: '--font-datatype',
   weight: '100 900',
-  stretch: '0% 100%',
+  declarations: [{ prop: 'font-stretch', value: '50% 150%' }],
   display: 'swap',
 })
 
@@ -120,7 +125,7 @@ export default function RootLayout({ children }) {
     font-family: 'Datatype';
     src: url('/fonts/Datatype.woff2') format('woff2');
     font-weight: 100 900;
-    font-stretch: 0% 100%;
+    font-stretch: 50% 150%;
     font-display: swap;
   }
 
@@ -137,7 +142,7 @@ export default function RootLayout({ children }) {
   font-family: 'Datatype';
   src: url('/fonts/Datatype.woff2') format('woff2');
   font-weight: 100 900;
-  font-stretch: 0% 100%;
+  font-stretch: 50% 150%;
   font-display: swap;
 }
 
@@ -161,7 +166,7 @@ module.exports = function(eleventyConfig) {
   font-family: 'Datatype';
   src: url('/fonts/Datatype.woff2') format('woff2');
   font-weight: 100 900;
-  font-stretch: 0% 100%;
+  font-stretch: 50% 150%;
   font-display: swap;
 }</code></pre>
 
@@ -172,6 +177,7 @@ module.exports = function(eleventyConfig) {
 
   <p>Datatype has two variable axes you can control:</p>
 
+  <div class="table-scroll" role="region" aria-label="Variable font axes" tabindex="0">
   <table>
     <thead>
       <tr>
@@ -186,8 +192,8 @@ module.exports = function(eleventyConfig) {
       <tr>
         <td><strong>Width</strong></td>
         <td><code>wdth</code></td>
-        <td>0–100</td>
-        <td>50</td>
+        <td>50–150</td>
+        <td>100</td>
         <td>Controls spacing between chart elements</td>
       </tr>
       <tr>
@@ -199,6 +205,9 @@ module.exports = function(eleventyConfig) {
       </tr>
     </tbody>
   </table>
+  </div>
+
+  <p>The <a href="index.html#wdthSlider">demo’s Width slider</a> runs from 0 to 100. Add 50 to the slider value to get the font’s <code>wdth</code> value. The midpoint of 50 corresponds to the default width of 100.</p>
 
   <h3>Controlling axes with CSS</h3>
   <p><strong>Method 1: Standard properties (Recommended)</strong></p>
@@ -223,28 +232,40 @@ module.exports = function(eleventyConfig) {
   <section>
   <h2>Chart syntax reference</h2>
 
+  <p>Bar charts and sparklines accept one to three digits per value, with an optional minus sign. Leading zeros are ignored. <code>-05</code> means <code>-5</code>, and <code>-0</code> behaves like <code>0</code> without changing the scale.</p>
+
   <h3>Bar charts</h3>
   <pre><code>{b:value,value,value,...}</code></pre>
   <ul>
-    <li>Values: 0–100</li>
+    <li>Values from −100 to 100</li>
     <li>Up to 20 bars</li>
-    <li>Example: <code>{b:15,45,80,30,60,90}</code></li>
+    <li>Example: <code>{b:-60,-20,0,45,100}</code></li>
+    <li>A negative value switches the expression to a centred signed scale</li>
   </ul>
 
   <h3>Sparklines</h3>
   <pre><code>{l:value,value,value,...}</code></pre>
   <ul>
-    <li>Values: 0–100</li>
+    <li>Values from −100 to 100</li>
     <li>Up to 20 points</li>
-    <li>Example: <code>{l:10,40,25,70,50,90}</code></li>
+    <li>Example: <code>{l:-80,-25,30,-10,75}</code></li>
+    <li>A negative value places zero at the vertical midpoint</li>
   </ul>
 
   <h3>Pie charts</h3>
   <pre><code>{p:value}</code></pre>
   <ul>
-    <li>Value: 0–100 (percentage)</li>
+    <li>Value: 0–100 (percentage without leading zeros)</li>
     <li>Single value only</li>
     <li>Example: <code>{p:75}</code></li>
+  </ul>
+
+  <h3>Horizontal progress bars</h3>
+  <pre><code>{h:value}</code></pre>
+  <ul>
+    <li>Value: 0–100 (percentage without leading zeros)</li>
+    <li>Single value only</li>
+    <li>Example: <code>{h:65}</code></li>
   </ul>
 
   </section>
@@ -324,7 +345,7 @@ font-variant-ligatures: common-ligatures contextual;</code></pre>
 
   <h3>1. Pattern Matching</h3>
   <p>Match chart syntax with this regex:</p>
-  <pre><code>/\{[blp]:\d+(?:,\d+)*\}/g</code></pre>
+  <pre><code>/\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|[ph]:(?:100|[1-9]?\d))\}/g</code></pre>
 
   <h3>2. Wrapping in HTML</h3>
   <p>Wrap matches in a span with the font applied, plus <code>role="img"</code> and an <code>aria-label</code>:</p>
@@ -334,7 +355,7 @@ font-variant-ligatures: common-ligatures contextual;</code></pre>
   <pre><code>const { renderAccessibleChart } = require('./datatype-a11y.js'); // or window.DatatypeA11y
 
 function renderDatatype(text) {
-  const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
+  const pattern = /\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|[ph]:(?:100|[1-9]?\d))\}/g;
   return text.replace(pattern, match =&gt; renderAccessibleChart(match, 'datatype'));
 }
 
@@ -347,7 +368,7 @@ document.getElementById('output').innerHTML = output;</code></pre>
   <pre><code>const { renderAccessibleChart } = require('./datatype-a11y.js');
 
 function datatypePlugin(md) {
-  const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
+  const pattern = /\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|[ph]:(?:100|[1-9]?\d))\}/g;
 
   md.core.ruler.push('datatype', state =&gt; {
     for (const token of state.tokens) {
@@ -374,7 +395,7 @@ md.use(datatypePlugin);</code></pre>
   <pre><code>import { formatChartLabel } from './datatype-a11y.js';
 
 function Chart({ children }) {
-  const pattern = /\{[blp]:\d+(?:,\d+)*\}/g;
+  const pattern = /\{(?:[bl]:-?\d{1,3}(?:,-?\d{1,3}){0,19}|[ph]:(?:100|[1-9]?\d))\}/g;
 
   const parts = children.split(pattern);
   const matches = children.match(pattern) || [];
@@ -437,12 +458,11 @@ function Chart({ children }) {
 
   function setTheme(dark) {
     html.setAttribute('data-theme', dark ? 'dark' : 'light');
-    toggle.textContent = dark ? '☀' : '☾';
+    toggle.setAttribute('aria-pressed', String(dark));
     localStorage.setItem('theme', dark ? 'dark' : 'light');
   }
 
-  // Sync icon with theme already applied by head script
-  toggle.textContent = html.getAttribute('data-theme') === 'dark' ? '☀' : '☾';
+  toggle.setAttribute('aria-pressed', String(html.getAttribute('data-theme') === 'dark'));
 
   toggle.addEventListener('click', () => {
     setTheme(html.getAttribute('data-theme') !== 'dark');
@@ -478,5 +498,9 @@ if (window.Prism) {
   Prism.highlightAll();
 }
 </script>
+<button class="back-to-top" aria-label="Back to top" title="Back to top" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg>
+</button>
+<script src="back-to-top.js"></script>
 </body>
 </html>

@@ -7,8 +7,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const CHART_PATTERN = /\{([blp]):(\d+(?:,\d+)*)\}/g;
-  const SINGLE_CHART_PATTERN = /^\s*\{([blp]):(\d+(?:,\d+)*)\}\s*$/;
+  // Allow the first value plus up to 19 more. Only bars and lines accept padding.
+  const CHART_PATTERN = /\{(?![ph]:0\d)([blph]):(-?\d{1,3}(?:,-?\d{1,3}){0,19})\}/g;
+  const SINGLE_CHART_PATTERN = new RegExp('^\\s*' + CHART_PATTERN.source + '\\s*$');
 
   function parseChartExpression(expression) {
     if (typeof expression !== 'string') {
@@ -25,13 +26,13 @@
 
     for (let i = 0; i < parts.length; i += 1) {
       const value = Number(parts[i]);
-      if (!Number.isInteger(value) || value < 0 || value > 100) {
+      if (!Number.isInteger(value) || value < -100 || value > 100) {
         return null;
       }
       values.push(value);
     }
 
-    if (type === 'p' && values.length !== 1) {
+    if ((type === 'p' || type === 'h') && (values.length !== 1 || parts[0].startsWith('-'))) {
       return null;
     }
 
@@ -56,10 +57,12 @@
     const opts = options || {};
     const title = typeof opts.title === 'string' ? opts.title.trim() : '';
     const hasCustomUnit = opts.unit !== undefined && opts.unit !== null;
-    const unit = hasCustomUnit ? String(opts.unit) : (parsed.type === 'p' ? '%' : '');
+    const unit = hasCustomUnit ? String(opts.unit) : (parsed.type === 'p' || parsed.type === 'h' ? '%' : '');
 
     let body;
-    if (parsed.type === 'p') {
+    if (parsed.type === 'h') {
+      body = 'Progress bar, ' + parsed.values[0] + unit;
+    } else if (parsed.type === 'p') {
       body = 'Pie chart, value is ' + parsed.values[0] + unit;
     } else if (parsed.type === 'b') {
       if (parsed.values.length === 1) {
